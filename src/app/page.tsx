@@ -13,16 +13,16 @@ export default function OverviewPage() {
   return (
     <div>
       <header className="max-w-2xl">
-        <p className="text-xs tracking-[0.24em] text-ink-500 uppercase">
+        <p className="label-caps">
           Overview
         </p>
-        <h1 className="mt-5 text-2xl font-medium tracking-[0.28em] text-ink-100 md:text-3xl">
+        <h1 className="mt-5 text-2xl font-medium tracking-[0.12em] text-ink-100 md:text-3xl">
           STRUNERY INTELLIGENCE
         </h1>
-        <p className="mt-4 font-display text-2xl text-accent md:text-3xl">
+        <p className="mt-4 text-[22px] font-normal tracking-[0.03em] text-accent-light md:text-2xl">
           Discover. Analyze. Decide.
         </p>
-        <p className="mt-8 text-base leading-relaxed text-ink-300">
+        <p className="mt-8 text-ink-300">
           A calm workspace for crypto market research. Find what deserves
           attention, study it with care, and keep a clear record of the
           decisions you make, so that each one can be reviewed later.
@@ -30,7 +30,7 @@ export default function OverviewPage() {
       </header>
 
       <section className="mt-20 max-w-2xl">
-        <h2 className="text-xs tracking-[0.24em] text-ink-500 uppercase">
+        <h2 className="label-caps">
           Data connection
         </h2>
         <div className="mt-6">
@@ -39,7 +39,7 @@ export default function OverviewPage() {
       </section>
 
       <section className="mt-20">
-        <h2 className="text-xs tracking-[0.24em] text-ink-500 uppercase">
+        <h2 className="label-caps">
           Workspace
         </h2>
         <ul className="mt-6 divide-y divide-graphite-800 border-y border-graphite-800">
@@ -49,14 +49,14 @@ export default function OverviewPage() {
                 href={item.href}
                 className="group flex items-baseline gap-6 py-7 transition-colors"
               >
-                <span className="w-6 text-xs text-ink-500 tabular-nums">
+                <span className="w-6 font-mono text-[13.5px] text-accent tabular-nums">
                   0{index + 1}
                 </span>
                 <span className="flex-1">
-                  <span className="block font-display text-2xl text-ink-100 transition-colors group-hover:text-accent">
+                  <span className="block text-2xl text-ink-100 transition-colors group-hover:text-accent">
                     {item.label}
                   </span>
-                  <span className="mt-1 block text-sm text-ink-500">
+                  <span className="mt-1 block text-sm leading-relaxed text-ink-500">
                     {item.description}
                   </span>
                 </span>

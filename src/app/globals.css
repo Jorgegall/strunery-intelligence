@@ -29,8 +29,18 @@
   --color-risk-high: #e0803f;
   --color-risk-critical: #e5566d;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
+  /* Typography: IBM Plex Sans for text, IBM Plex Mono for numbers and data. */
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Small uppercase section label, e.g. OVERVIEW or DATA CONNECTION. */
+@utility label-caps {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 
 html {
@@ -40,6 +50,9 @@ html {
 body {
   background-color: var(--color-graphite-950);
   color: var(--color-ink-100);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

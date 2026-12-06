@@ -1,3 +1,13 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/strunery-logo-horizontal-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/strunery-logo-horizontal-light.svg">
+    <img src="public/brand/strunery-logo-horizontal-light.svg" alt="Strunery Intelligence" width="420">
+  </picture>
+</p>
+
+<p align="center">Strunery Intelligence is a product of Strunery Inc.</p>
+
 # Strunery Intelligence
 
 **Discover. Analyze. Decide.**
