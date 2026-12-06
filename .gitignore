@@ -1,0 +1,23 @@
+# dependencies
+/node_modules
+
+# next.js build output
+/.next/
+/out/
+/build
+
+# environment variables — never commit real keys
+.env
+.env*.local
+.env.development
+.env.production
+!.env.example
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# logs & misc
+npm-debug.log*
+.DS_Store
+.vercel
