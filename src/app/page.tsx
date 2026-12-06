@@ -49,7 +49,7 @@ export default function OverviewPage() {
                 href={item.href}
                 className="group flex items-baseline gap-6 py-7 transition-colors"
               >
-                <span className="w-6 text-xs text-ink-600 tabular-nums">
+                <span className="w-6 text-xs text-ink-500 tabular-nums">
                   0{index + 1}
                 </span>
                 <span className="flex-1">
@@ -62,7 +62,7 @@ export default function OverviewPage() {
                 </span>
                 <span
                   aria-hidden
-                  className="text-ink-600 transition-all group-hover:translate-x-1 group-hover:text-accent"
+                  className="text-ink-500 transition-all group-hover:translate-x-1 group-hover:text-accent"
                 >
                   →
                 </span>

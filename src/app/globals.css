@@ -1,21 +1,33 @@
 @import "tailwindcss";
 
+/* Strunery "Signal" palette. */
 @theme {
-  --color-graphite-950: #0f1012;
-  --color-graphite-900: #151619;
-  --color-graphite-850: #1b1c20;
-  --color-graphite-800: #222328;
-  --color-graphite-700: #2e3036;
-  --color-graphite-600: #3d3f46;
+  /* Surfaces and lines */
+  --color-graphite-950: #0a0e13; /* ground */
+  --color-graphite-900: #10151b; /* surface */
+  --color-graphite-800: #1d252e; /* line */
+  --color-graphite-700: #2a3541; /* line-strong */
 
-  --color-ink-100: #ecebe7;
-  --color-ink-300: #b9b7b0;
-  --color-ink-500: #85837d;
-  --color-ink-600: #64625d;
+  /* Text. ink-500 (muted) is the darkest value allowed for readable text. */
+  --color-ink-100: #e6edf3; /* text */
+  --color-ink-300: #b5c2cf; /* text-soft */
+  --color-ink-500: #7f8d9b; /* muted */
 
-  --color-accent: #c8b68e;
-  --color-positive: #8fae95;
+  /* Brand accent */
+  --color-accent: #56c7de;
+  --color-accent-light: #8fdcec;
+
+  /* Status */
   --color-caution: #c9a46a;
+
+  /*
+   * Risk levels. Reserved for risk status only, never for branding.
+   * Always pair the color with a text label and a shape.
+   */
+  --color-risk-low: #6fb3a2;
+  --color-risk-moderate: #d9b050;
+  --color-risk-high: #e0803f;
+  --color-risk-critical: #e5566d;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-serif), ui-serif, Georgia, serif;

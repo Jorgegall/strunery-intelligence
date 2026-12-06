@@ -8,7 +8,7 @@ export function ConnectionStatus({ status }: { status: DataSourceStatus }) {
       <span
         aria-hidden
         className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
-          configured ? "bg-caution" : "bg-graphite-600"
+          configured ? "bg-caution" : "bg-graphite-700"
         }`}
       />
       <div>

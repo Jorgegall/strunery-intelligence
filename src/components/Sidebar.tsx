@@ -43,7 +43,7 @@ export function Sidebar() {
                       className={`hidden h-px w-3 transition-all md:block ${
                         active
                           ? "w-5 bg-accent"
-                          : "bg-graphite-600 group-hover:w-4"
+                          : "bg-graphite-700 group-hover:w-4"
                       }`}
                     />
                     {item.label}
@@ -54,7 +54,7 @@ export function Sidebar() {
           </ul>
         </nav>
 
-        <p className="mt-auto hidden text-xs leading-relaxed text-ink-600 md:block">
+        <p className="mt-auto hidden text-xs leading-relaxed text-ink-500 md:block">
           Discover. Analyze. Decide.
         </p>
       </div>
