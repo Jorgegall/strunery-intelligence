@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cg:probe": "tsx scripts/probe-coingecko.ts",
+    "security:check": "node scripts/security-check.mjs",
+    "test:cg": "tsx --test tests/client.test.ts"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -23,6 +26,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }
