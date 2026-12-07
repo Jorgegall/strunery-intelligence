@@ -1,0 +1,76 @@
+{
+  "_comment": "SYNTHETIC TEST DATA. Not market data. Shape follows docs/coingecko-verified-endpoints.md. Never imported by the app.",
+  "data": [
+    {
+      "id": "solana_PoolAAAA1111111111111111111111111111111",
+      "type": "pool",
+      "attributes": {
+        "address": "PoolAAAA1111111111111111111111111111111",
+        "name": "TESTA / SOL",
+        "base_token_price_usd": "0.00001234",
+        "base_token_price_quote_token": "0.0000001",
+        "quote_token_price_usd": "150.5",
+        "quote_token_price_base_token": "1000000",
+        "fdv_usd": "1234567.89",
+        "market_cap_usd": null,
+        "reserve_in_usd": "8500.5",
+        "pool_created_at": "2026-01-01T00:00:00Z",
+        "price_change_percentage": { "m5": "0.5", "m15": "1", "m30": "2", "h1": "-3.25", "h6": "10", "h24": "42.1" },
+        "volume_usd": { "m5": "10", "m15": "20", "m30": "30", "h1": "100.5", "h6": "600", "h24": "2500" },
+        "transactions": {
+          "h24": { "buys": 120, "sells": 80, "buyers": 60, "sellers": 40, "unique_traders": 90 }
+        }
+      },
+      "relationships": {
+        "base_token": { "data": { "id": "solana_TokA111111111111111111111111111111111", "type": "token" } },
+        "quote_token": { "data": { "id": "solana_So11111111111111111111111111111111111111112", "type": "token" } },
+        "dex": { "data": { "id": "test-dex", "type": "dex" } }
+      }
+    },
+    {
+      "id": "solana_PoolBBBB2222222222222222222222222222222",
+      "type": "pool",
+      "attributes": {
+        "address": "PoolBBBB2222222222222222222222222222222",
+        "name": "TESTB / SOL",
+        "base_token_price_usd": null,
+        "fdv_usd": "not-a-number",
+        "market_cap_usd": null,
+        "reserve_in_usd": "250000",
+        "pool_created_at": null,
+        "price_change_percentage": { "h1": null, "h24": "" },
+        "volume_usd": { "h24": "1500000" },
+        "transactions": {}
+      },
+      "relationships": {
+        "base_token": { "data": { "id": "solana_MissingToken", "type": "token" } },
+        "dex": { "data": { "id": "other-dex", "type": "dex" } }
+      }
+    },
+    {
+      "id": "solana_Malformed",
+      "type": "pool",
+      "attributes": { "name": "NO ADDRESS / SOL", "reserve_in_usd": "100" }
+    }
+  ],
+  "included": [
+    {
+      "id": "solana_TokA111111111111111111111111111111111",
+      "type": "token",
+      "attributes": {
+        "address": "TokA111111111111111111111111111111111",
+        "name": "Test Token A",
+        "symbol": "TESTA",
+        "decimals": 6,
+        "image_url": "https://example.invalid/a.png",
+        "coingecko_coin_id": null
+      }
+    },
+    {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token",
+      "attributes": { "address": "So11111111111111111111111111111111111111112", "name": "Wrapped SOL", "symbol": "SOL", "decimals": 9, "image_url": null }
+    },
+    { "id": "test-dex", "type": "dex", "attributes": { "name": "Test DEX" } }
+  ]
+}

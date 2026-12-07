@@ -18,7 +18,7 @@ export function ConnectionStatus({ status }: { status: DataSourceStatus }) {
         </p>
         <p className="mt-1 text-sm leading-relaxed text-ink-500">
           {configured
-            ? `A ${plan} plan key was found on the server. No market data is requested yet; the connection will be verified once data features are enabled.`
+            ? `A ${plan} plan key is configured on the server. Market data is requested on the Discover page, and the key never reaches the browser.`
             : "No API key found. Add COINGECKO_API_KEY to .env.local and restart the app."}
         </p>
       </div>

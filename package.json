@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "cg:probe": "tsx scripts/probe-coingecko.ts",
     "security:check": "node scripts/security-check.mjs",
-    "test:cg": "tsx --test tests/client.test.ts"
+    "test:cg": "tsx --test tests/client.test.ts",
+    "test:discover": "tsx --test tests/discover.test.ts"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -18,7 +19,8 @@
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
