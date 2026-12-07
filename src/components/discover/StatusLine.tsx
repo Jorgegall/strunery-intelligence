@@ -2,7 +2,7 @@ import type { CgMeta } from "@/lib/coingecko/client";
 import { fmtDuration, fmtUtc } from "@/lib/format";
 
 /** Always states whether the data on screen is live, cached or stale. */
-export function StatusLine({ meta, skipped }: { meta: CgMeta; skipped: number }) {
+export function StatusLine({ meta, skipped = 0 }: { meta: CgMeta; skipped?: number }) {
   const { source, ageMs, fetchedAt } = meta;
   const label =
     source === "live" ? "Live"

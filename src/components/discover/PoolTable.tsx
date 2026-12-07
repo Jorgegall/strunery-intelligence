@@ -13,6 +13,9 @@ const thNum = `${th} text-right`;
 const td = "px-2.5 py-3 align-top whitespace-nowrap";
 const tdNum = `${td} text-right font-mono text-[14px] tabular-nums text-ink-100`;
 
+// Visible focus inside the sticky cell: inset outline so the scroll container cannot clip it.
+const linkCls = "underline-offset-4 decoration-graphite-700 hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline focus-visible:outline-offset-[-1px]";
+
 /** Sortable column header: a link that cycles descending → ascending → default order. */
 function SortHeader({ label, sortKey, params, title }: { label: string; sortKey: SortKey; params: DiscoverParams; title?: string }) {
   const active = params.sort === sortKey;
@@ -52,16 +55,28 @@ function TokenCell({ pool }: { pool: DiscoverPool }) {
   const { baseToken: t } = pool;
   const isNew = pool.ageHours !== null && pool.ageHours < NEW_POOL_HOURS;
   const thin = pool.liquidityUsd !== null && pool.liquidityUsd < THIN_LIQUIDITY_USD;
+  const analyzeHref = t.address ? `/analyze/${t.address}` : null;
   return (
     <td className={`${td} sticky left-0 z-10 w-[13rem] max-w-[13rem] whitespace-normal bg-graphite-950 shadow-[1px_0_0_var(--color-graphite-800)]`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-medium text-ink-100">{t.symbol ?? DASH}</span>
+        {analyzeHref ? (
+          <Link href={analyzeHref} title={`Analyze ${t.symbol ?? t.name ?? "token"}`} className={`font-medium text-ink-100 ${linkCls}`}>
+            {t.symbol ?? DASH}
+          </Link>
+        ) : (
+          <span className="font-medium text-ink-100">{t.symbol ?? DASH}</span>
+        )}
         {pool.quoteSymbol && <span className="text-[13px] text-ink-500">/ {pool.quoteSymbol}</span>}
         {isNew && <Badge title={`Pool created less than ${NEW_POOL_HOURS} hours ago`}>New</Badge>}
         {thin && <Badge title={`Liquidity below $${THIN_LIQUIDITY_USD.toLocaleString("en-US")}`}>Thin liquidity</Badge>}
       </div>
       <div className="max-w-[12rem] truncate text-[13px] text-ink-300" title={t.name ?? undefined}>
-        {t.name ?? DASH}
+        {analyzeHref && t.name ? (
+          // Same target as the symbol link: skipped by keyboard and screen readers to avoid a duplicate stop.
+          <Link href={analyzeHref} tabIndex={-1} aria-hidden className={linkCls}>{t.name}</Link>
+        ) : (
+          t.name ?? DASH
+        )}
       </div>
       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-500">
         <span>{pool.dexId ?? DASH}</span>

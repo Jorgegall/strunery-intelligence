@@ -60,3 +60,33 @@ export function fmtUtc(ts: number): string {
 export function shortAddress(a: string): string {
   return a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a;
 }
+
+const compactNum = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+
+/** Large plain numbers (supply, holder counts) in compact notation. */
+export function fmtNumCompact(v: number | null): string {
+  if (v === null) return DASH;
+  return v < 10_000 ? int.format(v) : compactNum.format(v);
+}
+
+/** Percentage as reported, e.g. "12.34%". */
+export function fmtPct(v: number | null, digits = 2): string {
+  if (v === null) return DASH;
+  return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)}%`;
+}
+
+/** Parse a date string and show it in UTC; unparseable dates are shown as reported. */
+export function fmtDateString(s: string | null): string {
+  if (!s) return DASH;
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? fmtUtc(t) : s;
+}
+
+/** Short UTC date and time for chart axes, e.g. "Dec 07, 14:00 UTC". */
+export function fmtAxisTime(ts: number, withTime = true): string {
+  const d = new Date(ts);
+  const date = d.toLocaleDateString("en-US", { month: "short", day: "2-digit", timeZone: "UTC" });
+  if (!withTime) return date;
+  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+  return `${date}, ${time} UTC`;
+}

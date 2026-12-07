@@ -1,10 +1,10 @@
 import { CoinGeckoClient, getClient, type CgResult, type QueryValue } from "./client";
 import type { Plan } from "./config";
 import { CgError } from "./errors";
+import { isSolanaAddress } from "./address";
 
 export const NETWORK = "solana";
-const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const addr = (a: string) => { if (!BASE58.test(a)) throw new CgError("bad_request", "Invalid Solana address"); return a; };
+const addr = (a: string) => { if (!isSolanaAddress(a)) throw new CgError("bad_request", "Invalid Solana address"); return a; };
 
 // TTLs follow CoinGecko's documented cache windows (30s paid / 60s keyless-demo for pool lists; trades >=10s polling advice).
 const s = (n: number) => n * 1000;
