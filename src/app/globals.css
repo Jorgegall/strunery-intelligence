@@ -43,6 +43,19 @@
   color: var(--color-accent);
 }
 
+/*
+ * Lets one section grow past the text column (max-w-5xl) up to 1280px, centered on
+ * the column, using the space next to the 240px sidebar. Never narrower than the
+ * column itself. Below md it is a no-op. Used by the Discover table.
+ */
+@utility discover-wide {
+  @media (width >= 48rem) {
+    --discover-w: max(100%, min(80rem, calc(100vw - 15rem - 4rem)));
+    width: var(--discover-w);
+    margin-left: calc((100% - var(--discover-w)) / 2);
+  }
+}
+
 html {
   color-scheme: dark;
 }

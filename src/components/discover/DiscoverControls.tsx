@@ -67,6 +67,12 @@ export function FilterBar({ params }: { params: DiscoverParams }) {
     <form method="get" action="/discover" className="flex flex-wrap items-end gap-4" aria-label="Filters">
       <input type="hidden" name="view" value={params.view} />
       {params.view === "trending" && <input type="hidden" name="duration" value={params.duration} />}
+      {params.sort && (
+        <>
+          <input type="hidden" name="sort" value={params.sort} />
+          <input type="hidden" name="dir" value={params.dir} />
+        </>
+      )}
       <Field label="Search">
         <input
           type="search"

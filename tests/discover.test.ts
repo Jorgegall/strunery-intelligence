@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CgError } from "../src/lib/coingecko/errors";
 import { ageHoursFrom, mapError, parsePoolList, toNum } from "../src/lib/discover-normalize";
-import { applyFilters, discoverHref, parseDiscoverParams } from "../src/lib/discover-filters";
+import { applyFilters, discoverHref, nextSort, parseDiscoverParams, sortPools } from "../src/lib/discover-filters";
+import type { DiscoverPool } from "../src/lib/discover-normalize";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/pools.synthetic.json", import.meta.url), "utf8"));
 const NOW = Date.parse("2026-01-02T06:00:00Z"); // 30h after pool A was created
@@ -109,9 +110,9 @@ test("error mapping returns safe, typed messages without upstream details", () =
 });
 
 test("search params: invalid values fall back to defaults", () => {
-  assert.deepEqual(parseDiscoverParams({}), { view: "trending", duration: "1h", page: 1, minLiq: "any", minVol: "any", maxAge: "any", q: "" });
+  assert.deepEqual(parseDiscoverParams({}), { view: "trending", duration: "1h", page: 1, minLiq: "any", minVol: "any", maxAge: "any", q: "", sort: null, dir: "desc" });
   const p = parseDiscoverParams({ view: "bogus", duration: "2h", page: "-3", minLiq: "5", minVol: ["100000", "x"], maxAge: "7d", q: "  tes  " });
-  assert.deepEqual(p, { view: "trending", duration: "1h", page: 1, minLiq: "any", minVol: "100000", maxAge: "7d", q: "tes" });
+  assert.deepEqual(p, { view: "trending", duration: "1h", page: 1, minLiq: "any", minVol: "100000", maxAge: "7d", q: "tes", sort: null, dir: "desc" });
   assert.equal(parseDiscoverParams({ page: "2.5" }).page, 1);
   assert.equal(parseDiscoverParams({ page: "3" }).page, 3);
 });
@@ -135,4 +136,65 @@ test("discoverHref omits defaults and keeps active params", () => {
   assert.equal(discoverHref(p), "/discover");
   assert.equal(discoverHref(p, { view: "top", page: 2, minLiq: "50000" }), "/discover?view=top&page=2&minLiq=50000");
   assert.equal(discoverHref(p, { duration: "5m" }), "/discover?duration=5m");
+});
+
+// ---- Sorting (synthetic pools derived from the fixture) ----
+
+/** Clone fixture pool A with selected values replaced. Synthetic test data only. */
+function poolWith(id: string, v: { price?: number | null; age?: number | null; buys?: number | null }): DiscoverPool {
+  const a = parsed().pools[0]!;
+  return {
+    ...a,
+    poolAddress: id,
+    priceUsd: v.price === undefined ? a.priceUsd : v.price,
+    ageHours: v.age === undefined ? a.ageHours : v.age,
+    tx24: { ...a.tx24, buys: v.buys === undefined ? a.tx24.buys : v.buys },
+  };
+}
+const ids = (ps: DiscoverPool[]) => ps.map((p) => p.poolAddress);
+const SAMPLE = [
+  poolWith("p1", { price: 2, age: 5, buys: 10 }),
+  poolWith("p2", { price: null, age: 1, buys: null }),
+  poolWith("p3", { price: 0.5, age: null, buys: 30 }),
+  poolWith("p4", { price: 10, age: 50, buys: 20 }),
+];
+
+test("sort: descending puts largest first, nulls last", () => {
+  assert.deepEqual(ids(sortPools(SAMPLE, "price", "desc")), ["p4", "p1", "p3", "p2"]);
+  assert.deepEqual(ids(sortPools(SAMPLE, "buys", "desc")), ["p3", "p4", "p1", "p2"]);
+});
+
+test("sort: ascending puts smallest first, nulls still last", () => {
+  assert.deepEqual(ids(sortPools(SAMPLE, "price", "asc")), ["p3", "p1", "p4", "p2"]);
+  assert.deepEqual(ids(sortPools(SAMPLE, "age", "asc")), ["p2", "p1", "p4", "p3"]);
+  assert.deepEqual(ids(sortPools(SAMPLE, "age", "desc")), ["p4", "p1", "p2", "p3"]);
+});
+
+test("sort: no key keeps CoinGecko order, ties are stable, input is not mutated", () => {
+  assert.deepEqual(ids(sortPools(SAMPLE, null, "desc")), ["p1", "p2", "p3", "p4"]);
+  const tied = [poolWith("a", { price: 1 }), poolWith("b", { price: 1 }), poolWith("c", { price: null }), poolWith("d", { price: null })];
+  assert.deepEqual(ids(sortPools(tied, "price", "asc")), ["a", "b", "c", "d"]);
+  assert.deepEqual(ids(sortPools(tied, "price", "desc")), ["a", "b", "c", "d"]);
+  assert.deepEqual(ids(SAMPLE), ["p1", "p2", "p3", "p4"]);
+});
+
+test("sort params: valid values parsed, invalid fall back to default order", () => {
+  assert.deepEqual(pickSort({ sort: "liq", dir: "asc" }), { sort: "liq", dir: "asc" });
+  assert.deepEqual(pickSort({ sort: "vol" }), { sort: "vol", dir: "desc" });
+  assert.deepEqual(pickSort({ sort: "name", dir: "asc" }), { sort: null, dir: "desc" });
+  assert.deepEqual(pickSort({ sort: "fdv", dir: "sideways" }), { sort: null, dir: "desc" });
+  assert.deepEqual(pickSort({ dir: "asc" }), { sort: null, dir: "desc" });
+});
+function pickSort(raw: Record<string, string>) {
+  const { sort, dir } = parseDiscoverParams(raw);
+  return { sort, dir };
+}
+
+test("header toggle cycles desc -> asc -> default and links keep other params", () => {
+  const base = parseDiscoverParams({ view: "top", page: "3", minLiq: "50000" });
+  assert.deepEqual(nextSort(base, "price"), { sort: "price", dir: "desc" });
+  assert.deepEqual(nextSort({ ...base, sort: "price", dir: "desc" }, "price"), { sort: "price", dir: "asc" });
+  assert.deepEqual(nextSort({ ...base, sort: "price", dir: "asc" }, "price"), { sort: null, dir: "desc" });
+  assert.deepEqual(nextSort({ ...base, sort: "price", dir: "asc" }, "age"), { sort: "age", dir: "desc" });
+  assert.equal(discoverHref(base, nextSort(base, "h24")), "/discover?view=top&page=3&minLiq=50000&sort=h24&dir=desc");
 });
