@@ -224,7 +224,7 @@ function SecurityBody({ info, meta }: { info: TokenInfo; meta: Extract<AnalyzeRe
   return (
     <>
       <StatusLine meta={meta} />
-      <p className="text-[14px] text-ink-500">Values as reported by CoinGecko. This page presents data only; it does not rate the token.</p>
+      <p className="text-[14px] text-ink-500">Values as reported by CoinGecko. The risk indicators above are derived from these fields.</p>
 
       <div className="grid gap-8 md:grid-cols-[12rem_1fr]">
         <div>

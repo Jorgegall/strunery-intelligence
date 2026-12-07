@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { RiskCard } from "@/components/analyze/RiskCard";
 import { HoldersBlock, PoolBlock, PriceChart, SecurityBlock, TokenHeader, type ChartData } from "@/components/analyze/sections";
 import {
   getCandles, getHoldersChart, getMainPool, getTokenCandles, getTokenInfo, getTokenOverview, getTopHolders,
@@ -9,6 +10,8 @@ import {
   BAD_ADDRESS_MESSAGE, NOT_FOUND_MESSAGE, decideChartSource, normalizeAddress, parseTf, seriesWorks, type ChartTf,
 } from "@/lib/analyze-normalize";
 import { shortAddress } from "@/lib/format";
+import { evaluateRisk } from "@/lib/risk";
+import { buildRiskInput } from "@/lib/risk-input";
 
 type Props = {
   params: Promise<{ address: string }>;
@@ -69,9 +72,19 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
     : source === "pool" && poolCandles?.ok && basePool ? { source, candles: poolCandles, pool: basePool }
     : { source: "none", tokenError: tokenCandles.ok ? null : tokenCandles };
 
+  // Explainable risk indicators from the data already loaded; failed blocks become "no data".
+  const risk = evaluateRisk(buildRiskInput({
+    token: overview.ok ? overview.data : null,
+    info: info.ok ? info.data : null,
+    mainPool: basePool,
+    topHolders: holders.ok ? holders.data : null,
+    holdersChart: holdersChart.ok ? holdersChart.data : null,
+  }));
+
   return (
     <div className="flex flex-col gap-14">
       <TokenHeader address={address} result={overview} retryHref={selfHref} />
+      <RiskCard assessment={risk} />
       <PriceChart
         tf={tf}
         tfHref={tfHref}
