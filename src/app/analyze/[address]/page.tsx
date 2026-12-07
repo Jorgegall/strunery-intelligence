@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { HoldersBlock, PoolBlock, PriceChart, SecurityBlock, TokenHeader } from "@/components/analyze/sections";
+import { HoldersBlock, PoolBlock, PriceChart, SecurityBlock, TokenHeader, type ChartData } from "@/components/analyze/sections";
 import {
-  getCandles, getHoldersChart, getMainPool, getTokenInfo, getTokenOverview, getTopHolders,
+  getCandles, getHoldersChart, getMainPool, getTokenCandles, getTokenInfo, getTokenOverview, getTopHolders,
 } from "@/lib/analyze";
-import { BAD_ADDRESS_MESSAGE, NOT_FOUND_MESSAGE, normalizeAddress, parseTf, type ChartTf } from "@/lib/analyze-normalize";
+import {
+  BAD_ADDRESS_MESSAGE, NOT_FOUND_MESSAGE, decideChartSource, normalizeAddress, parseTf, seriesWorks, type ChartTf,
+} from "@/lib/analyze-normalize";
 import { shortAddress } from "@/lib/format";
 
 type Props = {
@@ -39,12 +41,13 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
   const selfHref = tf === "1h" ? base : `${base}?tf=${tf}`;
 
   // Independent blocks run in parallel; each returns a result instead of throwing.
-  const [overview, info, mainPool, holders, holdersChart] = await Promise.all([
+  const [overview, info, mainPool, holders, holdersChart, tokenCandles] = await Promise.all([
     getTokenOverview(address),
     getTokenInfo(address),
     getMainPool(address),
     getTopHolders(address),
     getHoldersChart(address),
+    getTokenCandles(address, tf),
   ]);
 
   if (!overview.ok && overview.kind === "not_found") {
@@ -55,14 +58,27 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
     );
   }
 
-  // The chart depends on the main pool.
-  const pool = mainPool.ok ? mainPool.data.pool : null;
-  const candles = pool ? await getCandles(pool.poolAddress, tf) : null;
+  // Chart: the token's own aggregated series first. Pool OHLCV prices the pool's BASE token,
+  // so the fallback only uses a pool where the analyzed token is the base (selectMainPool).
+  const basePool = mainPool.ok ? mainPool.data.pool : null;
+  const tokenWorks = seriesWorks(tokenCandles);
+  const poolCandles = !tokenWorks && basePool ? await getCandles(basePool.poolAddress, tf) : null;
+  const source = decideChartSource({ tokenWorks, hasBasePool: basePool !== null, poolWorks: seriesWorks(poolCandles) });
+  const chart: ChartData =
+    source === "token" && tokenCandles.ok ? { source, candles: tokenCandles }
+    : source === "pool" && poolCandles?.ok && basePool ? { source, candles: poolCandles, pool: basePool }
+    : { source: "none", tokenError: tokenCandles.ok ? null : tokenCandles };
 
   return (
     <div className="flex flex-col gap-14">
       <TokenHeader address={address} result={overview} retryHref={selfHref} />
-      <PriceChart tf={tf} tfHref={tfHref} mainPool={mainPool} candles={candles} retryHref={selfHref} />
+      <PriceChart
+        tf={tf}
+        tfHref={tfHref}
+        chart={chart}
+        symbol={overview.ok ? overview.data.symbol : null}
+        currentPrice={overview.ok ? overview.data.priceUsd : null}
+      />
       <SecurityBlock result={info} retryHref={selfHref} />
       <HoldersBlock holders={holders} chart={holdersChart} retryHref={selfHref} />
       <PoolBlock result={mainPool} retryHref={selfHref} />

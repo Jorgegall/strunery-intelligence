@@ -74,6 +74,9 @@ export interface DiscoverPool {
   name: string | null;
   baseToken: { address: string | null; name: string | null; symbol: string | null; imageUrl: string | null };
   quoteSymbol: string | null;
+  /** Raw JSON:API relationship ids (e.g. "solana_<address>"); present even when included[] is not requested. */
+  baseTokenId: string | null;
+  quoteTokenId: string | null;
   dexId: string | null;
   priceUsd: number | null;
   change: { m5: number | null; h1: number | null; h6: number | null; h24: number | null };
@@ -134,6 +137,8 @@ export function normalizePool(item: z.infer<typeof PoolItemSchema>, inc: Map<str
       imageUrl: base?.image_url ?? null,
     },
     quoteSymbol: quote?.symbol ?? null,
+    baseTokenId: baseId ?? null,
+    quoteTokenId: quoteId ?? null,
     dexId: rel.dex?.data?.id ?? null,
     priceUsd: toNum(a.base_token_price_usd),
     change: { m5: toNum(pc.m5), h1: toNum(pc.h1), h6: toNum(pc.h6), h24: toNum(pc.h24) },

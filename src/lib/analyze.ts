@@ -31,15 +31,25 @@ export function getTokenInfo(address: string): Promise<AnalyzeResult<TokenInfo>>
   return run(address, () => coingecko().tokenInfo(address), parseTokenInfo);
 }
 
-export interface MainPool { pool: DiscoverPool | null; poolCount: number; skipped: number }
+export interface MainPool { pool: DiscoverPool | null; poolCount: number; asBase: number; asQuote: number; skipped: number }
 
+/** Main pool = highest liquidity among pools where the analyzed token is the BASE token. */
 export function getMainPool(address: string): Promise<AnalyzeResult<MainPool>> {
   return run(address, () => coingecko().tokenPools(address), (body) => {
     const r = parsePoolList(body);
-    return r.ok ? { pool: selectMainPool(r.pools), poolCount: r.pools.length, skipped: r.skipped } : null;
+    if (!r.ok) return null;
+    const sel = selectMainPool(r.pools, address);
+    return { pool: sel.pool, poolCount: r.pools.length, asBase: sel.asBase, asQuote: sel.asQuote, skipped: r.skipped };
   });
 }
 
+/** Token-level OHLCV (aggregated across pools): the analyzed token's own price series. */
+export function getTokenCandles(address: string, view: ChartTf): Promise<AnalyzeResult<CandleSet>> {
+  const tf = TIMEFRAMES[view];
+  return run(address, () => coingecko().tokenOhlcv(address, { timeframe: tf.timeframe, aggregate: tf.aggregate, limit: tf.limit }), parseOhlcv);
+}
+
+/** Pool OHLCV prices the pool's BASE token. Only call it with a pool whose base token is the analyzed token. */
 export function getCandles(poolAddress: string, view: ChartTf): Promise<AnalyzeResult<CandleSet>> {
   const tf = TIMEFRAMES[view];
   return run(poolAddress, () => coingecko().poolOhlcv(poolAddress, { timeframe: tf.timeframe, aggregate: tf.aggregate, limit: tf.limit }), parseOhlcv);

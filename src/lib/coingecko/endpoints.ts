@@ -64,6 +64,11 @@ export class CoinGeckoService {
     const tf = o.timeframe ?? "hour";
     return this.on(`/onchain/networks/${NETWORK}/pools/${addr(pool)}/ohlcv/${tf}`, { aggregate: o.aggregate, limit: o.limit ?? 200, before_timestamp: o.beforeTimestamp }, TTL.ohlcv(tf));
   }
+  /** Token-level OHLCV aggregated across pools (Analyst+ per docs; "hour" verified by the probe). */
+  tokenOhlcv(token: string, o: { timeframe?: "day" | "hour" | "minute"; aggregate?: number; limit?: number; beforeTimestamp?: number } = {}) {
+    const tf = o.timeframe ?? "hour";
+    return this.on(`/onchain/networks/${NETWORK}/tokens/${addr(token)}/ohlcv/${tf}`, { aggregate: o.aggregate, limit: o.limit ?? 200, before_timestamp: o.beforeTimestamp }, TTL.ohlcv(tf));
+  }
   poolTrades(pool: string, o: { minUsd?: number; tradingPeriod?: "1d" | "7d" | "30d" } = {}) {
     return this.on(`/onchain/networks/${NETWORK}/pools/${addr(pool)}/trades`, { trade_volume_in_usd_greater_than: o.minUsd, trading_period: o.tradingPeriod }, TTL.trades);
   }

@@ -210,14 +210,71 @@ export function parseTokenInfo(body: unknown): TokenInfo | null {
 /* Main pool                                                           */
 /* ------------------------------------------------------------------ */
 
-/** The pool with the highest reported liquidity (reserve_in_usd). Pools without a value are ignored. */
-export function selectMainPool(pools: DiscoverPool[]): DiscoverPool | null {
+/** JSON:API token id ("solana_<address>", verified with a live check) to a plain address, or null. */
+export function addressFromTokenId(id: string | null | undefined): string | null {
+  if (!id) return null;
+  const a = id.startsWith("solana_") ? id.slice("solana_".length) : id;
+  return isSolanaAddress(a) ? a : null;
+}
+
+export interface MainPoolSelection {
+  /** Highest-liquidity pool where the analyzed token is the BASE token, or null. */
+  pool: DiscoverPool | null;
+  /** Pools where the analyzed token is the base / quote token. */
+  asBase: number;
+  asQuote: number;
+}
+
+/**
+ * Pool OHLCV prices a pool's BASE token, so only pools where the analyzed token is
+ * the base token can describe it. Among those, the highest reported liquidity wins;
+ * pools without a liquidity value are ignored.
+ */
+export function selectMainPool(pools: DiscoverPool[], tokenAddress: string): MainPoolSelection {
   let best: DiscoverPool | null = null;
+  let asBase = 0, asQuote = 0;
   for (const p of pools) {
+    const base = p.baseToken.address ?? addressFromTokenId(p.baseTokenId);
+    const quote = p.quoteTokenId ? addressFromTokenId(p.quoteTokenId) : null;
+    if (quote === tokenAddress) asQuote++;
+    if (base !== tokenAddress) continue;
+    asBase++;
     if (p.liquidityUsd === null) continue;
     if (best === null || p.liquidityUsd > (best.liquidityUsd as number)) best = p;
   }
-  return best;
+  return { pool: best, asBase, asQuote };
+}
+
+/* ------------------------------------------------------------------ */
+/* Chart source and consistency                                        */
+/* ------------------------------------------------------------------ */
+
+export type ChartSource = "token" | "pool" | "none";
+
+/** A series "works" when the request succeeded and returned at least 2 valid candles. */
+export function seriesWorks(r: { ok: boolean; data?: { candles: unknown[] } } | null | undefined): boolean {
+  return !!r && r.ok && (r.data?.candles.length ?? 0) >= 2;
+}
+
+/**
+ * Token-level OHLCV first. Pool OHLCV only as a fallback, and only from a pool where
+ * the analyzed token is the base token. Otherwise no chart.
+ */
+export function decideChartSource(o: { tokenWorks: boolean; hasBasePool: boolean; poolWorks: boolean }): ChartSource {
+  if (o.tokenWorks) return "token";
+  if (o.hasBasePool && o.poolWorks) return "pool";
+  return "none";
+}
+
+export const PRICE_MISMATCH_THRESHOLD = 0.5;
+
+/**
+ * Compare the last chart close with the current price_usd. "mismatch" when the
+ * relative difference (against the current price) is above the threshold.
+ */
+export function priceConsistency(lastClose: number | null | undefined, currentPrice: number | null | undefined, threshold = PRICE_MISMATCH_THRESHOLD): "ok" | "mismatch" | "unknown" {
+  if (lastClose == null || currentPrice == null || !Number.isFinite(lastClose) || !Number.isFinite(currentPrice) || currentPrice <= 0) return "unknown";
+  return Math.abs(lastClose - currentPrice) / currentPrice > threshold ? "mismatch" : "ok";
 }
 
 /* ------------------------------------------------------------------ */

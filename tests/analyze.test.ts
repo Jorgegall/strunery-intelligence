@@ -7,9 +7,10 @@ import { CgError } from "../src/lib/coingecko/errors";
 import { isSolanaAddress } from "../src/lib/coingecko/address";
 import {
   chartGeometry, mapAnalyzeError, normalizeAddress, parseHoldersChart, parseOhlcv, parseTf, parseTimestamp,
-  parseToken, parseTokenInfo, parseTopHolders, selectMainPool,
+  parseToken, parseTokenInfo, parseTopHolders, selectMainPool, addressFromTokenId, decideChartSource, seriesWorks,
+  priceConsistency,
 } from "../src/lib/analyze-normalize";
-import { parsePoolList, type DiscoverPool } from "../src/lib/discover-normalize";
+import { parsePoolList } from "../src/lib/discover-normalize";
 
 const fx = JSON.parse(readFileSync(new URL("./fixtures/analyze.synthetic.json", import.meta.url), "utf8"));
 const poolsFx = JSON.parse(readFileSync(new URL("./fixtures/pools.synthetic.json", import.meta.url), "utf8"));
@@ -60,15 +61,62 @@ test("token info: missing or wrong-typed fields become null/undefined without fa
   assert.equal(parseTokenInfo({ data: {} }), null);
 });
 
-test("main pool: highest liquidity wins, null liquidity ignored", () => {
-  const r = parsePoolList(poolsFx);
+const TOK = "TokA111111111111111111111111111111111";
+
+test("token id: solana_<address> becomes a plain address; anything else is null", () => {
+  assert.equal(addressFromTokenId(`solana_${TOK}`), TOK);
+  assert.equal(addressFromTokenId(TOK), TOK);
+  assert.equal(addressFromTokenId("solana_not-an-address"), null);
+  assert.equal(addressFromTokenId(null), null);
+});
+
+test("main pool: only pools where the token is BASE; a higher-liquidity QUOTE pool is ignored (regression)", () => {
+  const r = parsePoolList(fx.tokenPools);
   assert.ok(r.ok);
-  assert.equal(selectMainPool(r.pools)?.name, "TESTB / SOL"); // 250000 > 8500.5
-  const p = r.pools[0]!;
-  const mk = (id: string, liq: number | null): DiscoverPool => ({ ...p, poolAddress: id, liquidityUsd: liq });
-  assert.equal(selectMainPool([mk("a", null), mk("b", 5), mk("c", 9), mk("d", null)])?.poolAddress, "c");
-  assert.equal(selectMainPool([mk("a", null)]), null);
-  assert.equal(selectMainPool([]), null);
+  const sel = selectMainPool(r.pools, TOK);
+  assert.equal(sel.pool?.poolAddress, "PoolB444444444444444444444444444444444"); // 120000, not the 900000 quote pool
+  assert.equal(sel.asBase, 3);
+  assert.equal(sel.asQuote, 1);
+});
+
+test("main pool: token only as quote gives no main pool; null liquidity ignored", () => {
+  const r = parsePoolList(fx.tokenPools);
+  assert.ok(r.ok);
+  const quoteOnly = selectMainPool([r.pools[0]!], TOK);
+  assert.deepEqual({ pool: quoteOnly.pool, asBase: quoteOnly.asBase, asQuote: quoteOnly.asQuote }, { pool: null, asBase: 0, asQuote: 1 });
+  const nullLiq = selectMainPool([r.pools[2]!], TOK);
+  assert.equal(nullLiq.pool, null);
+  assert.equal(nullLiq.asBase, 1);
+  assert.equal(selectMainPool([], TOK).pool, null);
+  // Discover fixture: base token resolved via included[].
+  const d = parsePoolList(poolsFx);
+  assert.ok(d.ok);
+  assert.equal(selectMainPool(d.pools, TOK).pool?.name, "TESTA / SOL");
+});
+
+test("chart source: token series first, base-token pool only as fallback, else none", () => {
+  assert.equal(decideChartSource({ tokenWorks: true, hasBasePool: true, poolWorks: true }), "token");
+  assert.equal(decideChartSource({ tokenWorks: true, hasBasePool: false, poolWorks: false }), "token");
+  assert.equal(decideChartSource({ tokenWorks: false, hasBasePool: true, poolWorks: true }), "pool");
+  assert.equal(decideChartSource({ tokenWorks: false, hasBasePool: true, poolWorks: false }), "none");
+  assert.equal(decideChartSource({ tokenWorks: false, hasBasePool: false, poolWorks: true }), "none");
+  const two = { candles: [1, 2] }, one = { candles: [1] };
+  assert.equal(seriesWorks({ ok: true, data: two }), true);
+  assert.equal(seriesWorks({ ok: true, data: one }), false);
+  assert.equal(seriesWorks({ ok: false }), false);
+  assert.equal(seriesWorks(null), false);
+});
+
+test("price consistency guard: within and beyond 50%, missing values", () => {
+  assert.equal(priceConsistency(59.57, 59.57), "ok");
+  assert.equal(priceConsistency(89, 60), "ok"); // +48%
+  assert.equal(priceConsistency(31, 60), "ok"); // -48%
+  assert.equal(priceConsistency(308, 59.57), "mismatch"); // the reported bug
+  assert.equal(priceConsistency(20, 60), "mismatch"); // -67%
+  assert.equal(priceConsistency(null, 60), "unknown");
+  assert.equal(priceConsistency(60, null), "unknown");
+  assert.equal(priceConsistency(60, 0), "unknown");
+  assert.equal(priceConsistency(Number.NaN, 60), "unknown");
 });
 
 test("ohlcv: malformed candles skipped and counted, output oldest first, seconds to ms", () => {

@@ -3,7 +3,7 @@ import { CopyButton } from "@/components/discover/CopyButton";
 import { StatusLine } from "@/components/discover/StatusLine";
 import type { MainPool } from "@/lib/analyze";
 import {
-  GT_COMPONENTS, TIMEFRAMES, type AnalyzeResult, type Authority, type CandleSet, type ChartTf, type HolderSeries,
+  GT_COMPONENTS, TIMEFRAMES, priceConsistency, type AnalyzeError, type AnalyzeResult, type Authority, type CandleSet, type ChartTf, type HolderSeries,
   type HolderSet, type LaunchpadDetails, type TokenInfo, type TokenOverview,
 } from "@/lib/analyze-normalize";
 import {
@@ -78,16 +78,22 @@ export function TokenHeader({ address, result, retryHref }: { address: string; r
 /* 2. Price chart                                                      */
 /* ------------------------------------------------------------------ */
 
+/** What the page resolved for the chart. Built in the page from decideChartSource(). */
+export type ChartData =
+  | { source: "token"; candles: Extract<AnalyzeResult<CandleSet>, { ok: true }> }
+  | { source: "pool"; candles: Extract<AnalyzeResult<CandleSet>, { ok: true }>; pool: NonNullable<MainPool["pool"]> }
+  | { source: "none"; tokenError: AnalyzeError | null };
+
 export function PriceChart({
-  tf, tfHref, mainPool, candles, retryHref,
+  tf, tfHref, chart, symbol, currentPrice,
 }: {
   tf: ChartTf;
   tfHref: (tf: ChartTf) => string;
-  mainPool: AnalyzeResult<MainPool>;
-  candles: AnalyzeResult<CandleSet> | null;
-  retryHref: string;
+  chart: ChartData;
+  symbol: string | null;
+  currentPrice: number | null;
 }) {
-  const pool = mainPool.ok ? mainPool.data.pool : null;
+  const name = symbol ?? "this token";
   return (
     <Section id="chart" label="Price" title="Price chart">
       <nav aria-label="Candle size" className="flex flex-wrap gap-2">
@@ -103,26 +109,33 @@ export function PriceChart({
           </Link>
         ))}
       </nav>
-      {!mainPool.ok ? (
-        <BlockError error={mainPool} retryHref={retryHref} />
-      ) : !pool ? (
-        <BlockEmpty title="No chart available">CoinGecko reports no pool with liquidity for this token, so there is no price series to draw.</BlockEmpty>
-      ) : !candles ? null : !candles.ok ? (
-        <BlockError error={candles} retryHref={retryHref} />
+      {chart.source === "none" ? (
+        <BlockEmpty title="Chart not available for this timeframe">
+          CoinGecko returned no usable price series for {name} at this candle size, and no pool where {name} is the base asset could be used instead.
+          {chart.tokenError ? ` ${chart.tokenError.message}` : ""}
+        </BlockEmpty>
       ) : (
         <>
-          <StatusLine meta={candles.meta} skipped={candles.data.skipped} />
+          <StatusLine meta={chart.candles.meta} skipped={chart.candles.data.skipped} />
           <p className="text-[14px] text-ink-500">
-            Close prices (USD) from the main pool: <span className="text-ink-300">{pool.name ?? shortAddress(pool.poolAddress)}</span> on <span className="text-ink-300">{pool.dexId ?? DASH}</span>.
+            {chart.source === "token" ? (
+              <>Close prices (USD) of <span className="text-ink-300">{name}</span>, aggregated across pools.</>
+            ) : (
+              <>
+                Close prices (USD) of <span className="text-ink-300">{name}</span> from the pool{" "}
+                <span className="text-ink-300">{chart.pool.name ?? shortAddress(chart.pool.poolAddress)}</span> on{" "}
+                <span className="text-ink-300">{chart.pool.dexId ?? DASH}</span>, where {name} is the base token. The aggregated token series was not available.
+              </>
+            )}
           </p>
-          <ChartBody candles={candles.data} label={TIMEFRAMES[tf].label} />
+          <ChartBody candles={chart.candles.data} label={TIMEFRAMES[tf].label} currentPrice={currentPrice} />
         </>
       )}
     </Section>
   );
 }
 
-function ChartBody({ candles, label }: { candles: CandleSet; label: string }) {
+function ChartBody({ candles, label, currentPrice }: { candles: CandleSet; label: string; currentPrice: number | null }) {
   const pts = candles.candles.map((c) => ({ t: c.t, v: c.close }));
   if (pts.length < 2) {
     return <BlockEmpty title="Not enough price data">CoinGecko returned fewer than 2 valid candles for this candle size.</BlockEmpty>;
@@ -134,6 +147,12 @@ function ChartBody({ candles, label }: { candles: CandleSet; label: string }) {
   return (
     <>
       <LineChart points={pts} ariaLabel={aria} topLabel={fmtPrice(max)} bottomLabel={fmtPrice(min)} startLabel={fmtAxisTime(first)} endLabel={fmtAxisTime(last)} />
+      {priceConsistency(pts.at(-1)!.v, currentPrice) === "mismatch" && (
+        <p role="alert" className="border-l-2 border-caution pl-4 text-[14px] leading-relaxed text-caution">
+          The last chart price differs a lot from the current price. Treat the chart with caution.
+          <span className="block text-ink-500">Last close {fmtPrice(pts.at(-1)!.v)} · current price {fmtPrice(currentPrice)}</span>
+        </p>
+      )}
       <StatGrid>
         <Stat label="Low">{fmtPrice(min)}</Stat>
         <Stat label="High">{fmtPrice(max)}</Stat>
@@ -352,13 +371,17 @@ export function PoolBlock({ result, retryHref }: { result: AnalyzeResult<MainPoo
         <>
           <StatusLine meta={result.meta} skipped={result.data.skipped} />
           {!result.data.pool ? (
-            <BlockEmpty title="No pool with liquidity reported">
-              CoinGecko returned {result.data.poolCount} {result.data.poolCount === 1 ? "pool" : "pools"} for this token, none with a liquidity value.
+            <BlockEmpty title="No pool where this token is the base asset was found">
+              {result.data.asBase > 0
+                ? `This token is the base asset in ${result.data.asBase} of the ${result.data.poolCount} pools returned, but none of them reports a liquidity value.`
+                : result.data.asQuote > 0
+                  ? `In the ${result.data.poolCount} pools returned, this token only appears as the quote asset.`
+                  : `CoinGecko returned ${result.data.poolCount} ${result.data.poolCount === 1 ? "pool" : "pools"} for this token.`}
             </BlockEmpty>
           ) : (
             <>
               <p className="text-[14px] text-ink-500">
-                The main pool is the one with the highest reported liquidity among the {result.data.poolCount} pools CoinGecko returned.
+                The main pool is the one with the highest reported liquidity among the {result.data.asBase} pools (of {result.data.poolCount} returned) where this token is the base asset.
               </p>
               <PoolStats pool={result.data.pool} />
             </>
