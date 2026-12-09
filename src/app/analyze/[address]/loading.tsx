@@ -35,6 +35,9 @@ export default function AnalyzeTokenLoading() {
         </div>
         <Grid />
       </header>
+      <SectionSkeleton>
+        <p className="text-[14px] text-ink-500">Computing risk indicators and the research signal…</p>
+      </SectionSkeleton>
       <SectionSkeleton><div className="h-48 animate-pulse rounded bg-graphite-900 md:h-56" /></SectionSkeleton>
       <SectionSkeleton><Grid /></SectionSkeleton>
       <SectionSkeleton>

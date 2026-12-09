@@ -12,7 +12,8 @@
     "test:cg": "tsx --test tests/client.test.ts",
     "test:discover": "tsx --test tests/discover.test.ts",
     "test:analyze": "tsx --test tests/analyze.test.ts",
-    "test:risk": "tsx --test tests/risk.test.ts"
+    "test:risk": "tsx --test tests/risk.test.ts",
+    "test:decide": "tsx --test tests/decide.test.ts tests/decision-log.test.ts"
   },
   "engines": {
     "node": ">=20.9.0"

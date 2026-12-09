@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { RiskCard } from "@/components/analyze/RiskCard";
+import { SignalCard } from "@/components/decide/SignalCard";
 import { HoldersBlock, PoolBlock, PriceChart, SecurityBlock, TokenHeader, type ChartData } from "@/components/analyze/sections";
 import {
   getCandles, getHoldersChart, getMainPool, getTokenCandles, getTokenInfo, getTokenOverview, getTopHolders,
@@ -9,6 +10,7 @@ import {
 import {
   BAD_ADDRESS_MESSAGE, NOT_FOUND_MESSAGE, decideChartSource, normalizeAddress, parseTf, seriesWorks, type ChartTf,
 } from "@/lib/analyze-normalize";
+import { evaluateSignal } from "@/lib/decide";
 import { shortAddress } from "@/lib/format";
 import { evaluateRisk } from "@/lib/risk";
 import { buildRiskInput } from "@/lib/risk-input";
@@ -81,10 +83,38 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
     holdersChart: holdersChart.ok ? holdersChart.data : null,
   }));
 
+  // Research signal from the risk level plus market data already loaded. Missing stays missing.
+  const token = overview.ok ? overview.data : null;
+  const signal = evaluateSignal({
+    risk,
+    market: {
+      liquidityUsd: token?.totalReserveUsd ?? null,
+      volume24hUsd: token?.volume24hUsd ?? null,
+      change1hPct: basePool?.change.h1 ?? null,
+      change6hPct: basePool?.change.h6 ?? null,
+      change24hPct: basePool?.change.h24 ?? null,
+      buys24h: basePool?.tx24.buys ?? null,
+      sells24h: basePool?.tx24.sells ?? null,
+      poolAgeHours: basePool?.ageHours ?? null,
+    },
+  });
+  const signalDataErrors = [
+    !overview.ok && "token data failed to load",
+    !info.ok && "security and holder info failed to load",
+    !mainPool.ok && "pools failed to load",
+    mainPool.ok && !basePool && "no pool where this token is the base asset",
+    !holders.ok && "top holders failed to load",
+  ].filter((x): x is string => typeof x === "string");
+
   return (
     <div className="flex flex-col gap-14">
       <TokenHeader address={address} result={overview} retryHref={selfHref} />
       <RiskCard assessment={risk} />
+      <SignalCard
+        assessment={signal}
+        token={{ address, symbol: token?.symbol ?? null, name: token?.name ?? null, priceUsd: token?.priceUsd ?? null }}
+        dataErrors={signalDataErrors}
+      />
       <PriceChart
         tf={tf}
         tfHref={tfHref}
