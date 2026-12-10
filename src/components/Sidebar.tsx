@@ -28,7 +28,7 @@ export function Sidebar() {
         </Link>
 
         <nav aria-label="Main">
-          <ul className="flex gap-5 overflow-x-auto md:flex-col md:gap-1">
+          <ul className="flex flex-wrap gap-x-5 md:flex-col md:flex-nowrap md:gap-1">
             {NAV_ITEMS.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -36,7 +36,7 @@ export function Sidebar() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`group flex items-center gap-3 py-1.5 text-[15px] tracking-[0.015em] transition-colors md:py-2 ${
+                    className={`group tap flex items-center gap-3 py-1.5 text-[15px] tracking-[0.015em] transition-colors md:py-2 ${
                       active
                         ? "text-ink-100"
                         : "text-ink-500 hover:text-ink-300"

@@ -27,7 +27,7 @@ function SortHeader({ label, sortKey, params, title }: { label: string; sortKey:
       <Link
         href={discoverHref(params, next)}
         title={`${title ?? label}: ${action}`}
-        className={`inline-flex items-baseline justify-end gap-1 transition-colors hover:text-accent ${active ? "text-ink-100" : ""}`}
+        className={`tap inline-flex items-baseline justify-end gap-1 transition-colors hover:text-accent ${active ? "text-ink-100" : ""}`}
       >
         <span>{label}</span>
         <span aria-hidden className={`w-[1ch] font-sans ${active ? "text-accent" : ""}`}>
@@ -94,8 +94,13 @@ function TokenCell({ pool }: { pool: DiscoverPool }) {
 
 export function PoolTable({ pools, params }: { pools: DiscoverPool[]; params: DiscoverParams }) {
   return (
-    // Wider than the text column so all nine columns fit next to the sidebar; scrolls on narrow screens.
-    <div className="discover-wide overflow-x-auto border-y border-graphite-800">
+    <>
+    {/* Visible hint wherever the nine columns may not fit (below 1280px windows). */}
+    <p className="text-[13px] text-ink-500 xl:hidden">
+      <span aria-hidden>↔ </span>Scroll sideways inside the table to see every column. The token column stays in place.
+    </p>
+    {/* Wider than the text column so all nine columns fit next to the sidebar; scrolls inside its own frame on narrow screens. */}
+    <div className="discover-wide overflow-x-auto border-y border-graphite-800" tabIndex={0} role="region" aria-label="Pools table, scrolls horizontally">
       <table className="w-full border-collapse text-[14px]">
         <caption className="sr-only">Solana pools from CoinGecko</caption>
         <thead className="border-b border-graphite-800">
@@ -130,5 +135,6 @@ export function PoolTable({ pools, params }: { pools: DiscoverPool[]; params: Di
         </tbody>
       </table>
     </div>
+    </>
   );
 }

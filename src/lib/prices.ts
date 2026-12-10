@@ -1,7 +1,7 @@
 // Pure request validation and response parsing for /api/prices. No "server-only", so tests can load it.
 import { z } from "zod";
 import { SOLANA_ADDRESS_RE } from "./coingecko/address";
-import { toNum } from "./discover-normalize";
+import { mapError, toNum, upstreamFormatError } from "./discover-normalize";
 
 export const MAX_PRICE_ADDRESSES = 30;
 
@@ -51,4 +51,42 @@ export function parseTokenPrices(body: unknown, addresses: string[], source: Pri
     const n = toNum(raw);
     return { address, priceUsd: n !== null && n >= 0 ? n : null, source, fetchedAt };
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Request handling (pure: the route passes in the CoinGecko call)     */
+/* ------------------------------------------------------------------ */
+
+export type PriceResponse =
+  | { status: 200; body: { prices: PriceRow[] } }
+  | { status: number; body: { error: { kind: string; message: string } } };
+
+export const BAD_PRICE_REQUEST_MESSAGE =
+  `Send 1 to ${MAX_PRICE_ADDRESSES} comma-separated Solana token addresses (base58, 32–44 characters).`;
+
+const ERROR_STATUS: Record<string, number> = { config: 503, auth: 502, rate_limit: 429, network: 504, upstream: 502, unknown: 500 };
+
+/** What the route needs from the CoinGecko service. */
+export type FetchTokenPrices = (addresses: string[]) => Promise<{ data: unknown; meta: { source: PriceSource; fetchedAt: number } }>;
+
+/**
+ * Validate `?addresses=`, call CoinGecko, and return only { address, priceUsd, source, fetchedAt }.
+ * Errors carry fixed, safe messages: never the upstream text, a stack trace or the key.
+ */
+export async function handlePriceRequest(param: string | null, fetchPrices: FetchTokenPrices): Promise<PriceResponse> {
+  const parsed = parsePriceQuery(param);
+  if (!parsed.success) return { status: 400, body: { error: { kind: "bad_request", message: BAD_PRICE_REQUEST_MESSAGE } } };
+  const addresses = parsed.data;
+  try {
+    const res = await fetchPrices(addresses);
+    const prices = parseTokenPrices(res.data, addresses, res.meta.source, res.meta.fetchedAt);
+    if (!prices) {
+      const e = upstreamFormatError();
+      return { status: 502, body: { error: { kind: e.kind, message: e.message } } };
+    }
+    return { status: 200, body: { prices } };
+  } catch (err) {
+    const e = mapError(err);
+    return { status: ERROR_STATUS[e.kind] ?? 500, body: { error: { kind: e.kind, message: e.message } } };
+  }
 }

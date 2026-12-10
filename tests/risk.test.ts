@@ -242,3 +242,13 @@ test("helpers: holders trend, severity sort, thresholds table built from constan
   assert.ok(rows.find((x) => x.check === "Total liquidity")!.rule.includes("< $10K CRITICAL"));
   assert.ok(rows.find((x) => x.check === "GT score")!.rule.includes(String(RISK_THRESHOLDS.gtScore.HIGH)));
 });
+
+test("holder trend explanation states the chart is reported as received; thresholds unchanged", () => {
+  const sentence = "CoinGecko's holders chart can change between requests; this is reported as received.";
+  const flagged = find({ ...healthy(), holdersTrend30dPct: -35 }, "holders_trend");
+  const passed = find({ ...healthy(), holdersTrend30dPct: -10 }, "holders_trend");
+  assert.ok(flagged.explanation.includes(sentence));
+  assert.ok(passed.explanation.includes(sentence));
+  assert.equal(flagged.severity, "MODERATE");
+  assert.equal(RISK_THRESHOLDS.holdersTrendDropPct.MODERATE, 30);
+});

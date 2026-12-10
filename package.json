@@ -14,7 +14,9 @@
     "test:analyze": "tsx --test tests/analyze.test.ts",
     "test:risk": "tsx --test tests/risk.test.ts",
     "test:decide": "tsx --test tests/decide.test.ts tests/decision-log.test.ts",
-    "test:attribution": "tsx --test tests/attribution.test.ts"
+    "test:attribution": "tsx --test tests/attribution.test.ts",
+    "test:prices": "tsx --test tests/prices-route.test.ts",
+    "test": "npm run test:cg && npm run test:discover && npm run test:analyze && npm run test:risk && npm run test:decide && npm run test:attribution && npm run test:prices"
   },
   "engines": {
     "node": ">=20.9.0"

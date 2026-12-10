@@ -12,7 +12,7 @@ export default function AnalyzeTokenError({ retry }: { error: unknown; retry: ()
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-6 rounded border border-accent px-4 py-1.5 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
+        className="tap mt-6 rounded border border-accent px-4 py-1.5 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
       >
         Retry
       </button>

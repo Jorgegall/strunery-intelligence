@@ -126,9 +126,9 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
       <HoldersBlock holders={holders} chart={holdersChart} retryHref={selfHref} />
       <PoolBlock result={mainPool} retryHref={selfHref} />
       <p className="border-t border-graphite-800 pt-8 text-[14px] text-ink-500">
-        <Link href="/analyze" className="text-accent underline-offset-4 hover:underline">Analyze another token</Link>
+        <Link href="/analyze" className="tap text-accent underline-offset-4 hover:underline">Analyze another token</Link>
         {" · "}
-        <Link href="/discover" className="text-accent underline-offset-4 hover:underline">Back to Discover</Link>
+        <Link href="/discover" className="tap text-accent underline-offset-4 hover:underline">Back to Discover</Link>
       </p>
     </div>
   );

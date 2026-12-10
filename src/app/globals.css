@@ -56,6 +56,20 @@
   }
 }
 
+/*
+ * Minimum 40px tap target for standalone buttons and links on phones and tablets (< 768px).
+ * Inline text links inside sentences are exempt. Desktop keeps the compact sizes.
+ */
+@utility tap {
+  @media (width < 48rem) {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 html {
   color-scheme: dark;
 }

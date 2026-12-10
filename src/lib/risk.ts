@@ -351,7 +351,8 @@ function checkHoldersTrend(i: RiskInput): Finding {
   const v = num(i.holdersTrend30dPct);
   if (v === null) return nodata(b, "The holder count history could not be parsed at both ends.");
   const value = `${v > 0 ? "+" : ""}${pct(v)}`;
-  return v < -H.MODERATE ? flag(b, "MODERATE", value, "The number of holders fell sharply over the period.") : pass(b, value, "Informational: no sharp drop in holders over the period.");
+  const note = "CoinGecko's holders chart can change between requests; this is reported as received.";
+  return v < -H.MODERATE ? flag(b, "MODERATE", value, `The number of holders fell sharply over the period. ${note}`) : pass(b, value, `Informational: no sharp drop in holders over the period. ${note}`);
 }
 
 const CHECKS: Array<(i: RiskInput) => Finding> = [

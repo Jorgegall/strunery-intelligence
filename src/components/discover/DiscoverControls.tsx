@@ -37,7 +37,7 @@ export function DurationPills({ params }: { params: DiscoverParams }) {
             key={d}
             href={discoverHref(params, { duration: d, page: 1 })}
             aria-current={active ? "true" : undefined}
-            className={`rounded-full border px-3 py-0.5 font-mono text-[13.5px] transition-colors ${
+            className={`tap rounded-full border px-3 py-0.5 font-mono text-[13.5px] transition-colors ${
               active ? "border-accent text-accent" : "border-graphite-700 text-ink-500 hover:text-ink-300"
             }`}
           >
@@ -108,12 +108,12 @@ export function FilterBar({ params }: { params: DiscoverParams }) {
       </Field>
       <button
         type="submit"
-        className="rounded border border-accent px-4 py-1.5 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
+        className="tap rounded border border-accent px-4 py-1.5 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
       >
         Apply
       </button>
       {hasActiveFilters(params) && (
-        <Link href={discoverHref(params, { minLiq: "any", minVol: "any", maxAge: "any", q: "", page: 1 })} className="py-1.5 text-[14px] text-ink-500 underline-offset-4 hover:text-ink-300 hover:underline">
+        <Link href={discoverHref(params, { minLiq: "any", minVol: "any", maxAge: "any", q: "", page: 1 })} className="tap py-1.5 text-[14px] text-ink-500 underline-offset-4 hover:text-ink-300 hover:underline">
           Clear filters
         </Link>
       )}
@@ -123,10 +123,10 @@ export function FilterBar({ params }: { params: DiscoverParams }) {
 
 export function Pagination({ params, hasNext }: { params: DiscoverParams; hasNext: boolean }) {
   const prev = params.page > 1;
-  const linkCls = "rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 transition-colors hover:border-accent hover:text-accent";
-  const offCls = "rounded border border-graphite-800 px-3 py-1 text-[14px] text-ink-500 opacity-60";
+  const linkCls = "tap rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 transition-colors hover:border-accent hover:text-accent";
+  const offCls = "tap rounded border border-graphite-800 px-3 py-1 text-[14px] text-ink-500 opacity-60";
   return (
-    <nav aria-label="Pagination" className="flex items-center gap-4">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center gap-4">
       {prev ? <Link href={discoverHref(params, { page: params.page - 1 })} className={linkCls}>← Previous</Link> : <span aria-disabled className={offCls}>← Previous</span>}
       <span className="font-mono text-[13.5px] text-ink-500">Page {params.page}</span>
       {hasNext ? <Link href={discoverHref(params, { page: params.page + 1 })} className={linkCls}>Next →</Link> : <span aria-disabled className={offCls}>Next →</span>}

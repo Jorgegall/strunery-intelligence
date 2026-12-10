@@ -129,17 +129,17 @@ export function DecisionLogView() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={refreshPrices} disabled={prices.kind === "loading"} className="border border-accent px-4 py-2 text-[14px] text-accent hover:bg-accent hover:text-graphite-950 disabled:opacity-60">
+            <button type="button" onClick={refreshPrices} disabled={prices.kind === "loading"} className="tap border border-accent px-4 py-2 text-[14px] text-accent hover:bg-accent hover:text-graphite-950 disabled:opacity-60">
               {prices.kind === "loading" ? "Refreshing prices…" : "Refresh prices"}
             </button>
-            <button type="button" onClick={exportJson} className="border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">Export JSON</button>
+            <button type="button" onClick={exportJson} className="tap border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">Export JSON</button>
             {!confirmClear ? (
-              <button type="button" onClick={() => setConfirmClear(true)} className="border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">Clear all</button>
+              <button type="button" onClick={() => setConfirmClear(true)} className="tap border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">Clear all</button>
             ) : (
               <span role="group" aria-label="Confirm clearing the Decision Log" className="flex flex-wrap items-center gap-3 border-l-2 border-caution pl-3">
                 <span className="text-[14px] text-ink-100">Delete all {entries.length} entries from this browser?</span>
-                <button type="button" onClick={() => { persist([]); setConfirmClear(false); setPrices({ kind: "idle" }); }} className="border border-caution px-3 py-1.5 text-[14px] text-caution hover:bg-caution hover:text-graphite-950">Yes, clear all</button>
-                <button type="button" onClick={() => setConfirmClear(false)} className="border border-graphite-700 px-3 py-1.5 text-[14px] text-ink-300 hover:text-ink-100">Cancel</button>
+                <button type="button" onClick={() => { persist([]); setConfirmClear(false); setPrices({ kind: "idle" }); }} className="tap border border-caution px-3 py-1.5 text-[14px] text-caution hover:bg-caution hover:text-graphite-950">Yes, clear all</button>
+                <button type="button" onClick={() => setConfirmClear(false)} className="tap border border-graphite-700 px-3 py-1.5 text-[14px] text-ink-300 hover:text-ink-100">Cancel</button>
               </span>
             )}
           </div>
@@ -150,14 +150,33 @@ export function DecisionLogView() {
             {prices.kind === "idle" && <p className="text-ink-500">Current prices are not loaded. Use “Refresh prices” to compare with the price at decision.</p>}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[60rem] border-collapse text-[14px]">
+          {/* Below 1280px windows: one stacked card per entry. */}
+          <ul className="flex flex-col gap-4 xl:hidden" aria-label="Recorded decisions, newest first">
+            {entries.map((e) => (
+              <Card key={e.id} e={e} prices={prices} onDelete={() => persist(entries.filter((x) => x.id !== e.id))} />
+            ))}
+          </ul>
+
+          {/* 1280px and wider: fixed-layout table sized so every column fits without scrolling. */}
+          <div className="discover-wide hidden xl:block">
+            <table className="w-full table-fixed border-collapse text-[13.5px]">
               <caption className="sr-only">Recorded decisions, newest first</caption>
+              <colgroup>
+                <col className="w-[6rem]" />
+                <col className="w-[7.5rem]" />
+                <col className="w-[8.5rem]" />
+                <col className="w-[7rem]" />
+                <col className="w-[6.5rem]" />
+                <col className="w-[8rem]" />
+                <col />
+                <col className="w-[4.5rem]" />
+              </colgroup>
               <thead className="border-b border-graphite-800">
                 <tr>
-                  {["Logged (UTC)", "Token", "Signal", "Risk", "Price at decision", "Price now", "Note", ""].map((h, i) => (
-                    <th key={i} scope="col" className="label-caps px-2.5 py-2 text-left font-medium whitespace-nowrap text-ink-500">{h || <span className="sr-only">Actions</span>}</th>
+                  {[["Logged", "Logged (UTC)"], ["Token", "Token"], ["Signal", "Signal"], ["Risk", "Risk level"], ["At decision", "Price at decision"], ["Now", "Price now and change since decision"], ["Note", "Note"]].map(([h, title]) => (
+                    <th key={h} scope="col" title={title} className="label-caps px-2 py-2 text-left font-medium tracking-[0.12em] text-ink-500">{h}</th>
                   ))}
+                  <th scope="col" className="px-2 py-2"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-graphite-800">
@@ -174,48 +193,100 @@ export function DecisionLogView() {
   );
 }
 
-function Row({ e, prices, onDelete }: { e: DecisionEntry; prices: PriceState; onDelete: () => void }) {
-  const p = prices.kind === "ready" ? prices.prices.get(e.tokenAddress) : undefined;
-  const now = p?.priceUsd ?? null;
-  const change = changeSinceDecision(e.priceUsdAtDecision, now);
-  const label = e.symbol ?? e.name ?? shortAddress(e.tokenAddress);
+/** "2026-12-09 14:03:12 UTC" → ["2026-12-09", "14:03"]. */
+function splitLogged(iso: string): [string, string] {
+  const s = fmtDateString(iso);
+  const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec(s);
+  return m ? [m[1]!, m[2]!] : [s, ""];
+}
 
+const tokenLabel = (e: DecisionEntry) => e.symbol ?? e.name ?? shortAddress(e.tokenAddress);
+const deleteLabel = (e: DecisionEntry) => `Delete the decision on ${tokenLabel(e)} logged ${e.loggedAt}`;
+
+function SignalLabel({ e }: { e: DecisionEntry }) {
+  return (
+    <>
+      <span className="flex items-start gap-1.5 text-ink-100"><SignalShape signal={e.signal} size={13} /><span className="-mt-0.5 leading-snug">{SIGNAL_LABEL[e.signal]}</span></span>
+      <span className="block text-[12.5px] text-ink-500" title={e.reasonsSummary}>model v{e.signalModelVersion}</span>
+    </>
+  );
+}
+
+function RiskLabel({ e }: { e: DecisionEntry }) {
+  return (
+    <>
+      <span className="text-ink-300">{RISK_LABEL[e.riskLevel]}</span>
+      <span className="block text-[12.5px] text-ink-500">model v{e.riskModelVersion}</span>
+    </>
+  );
+}
+
+/** Price now, change since decision and live/cached/stale label, or a clear placeholder. */
+function PriceNow({ e, prices }: { e: DecisionEntry; prices: PriceState }) {
+  if (prices.kind === "loading") return <span className="text-ink-500">loading…</span>;
+  if (prices.kind !== "ready") return <span className="text-ink-500">not loaded</span>;
+  const p = prices.prices.get(e.tokenAddress);
+  const now = p?.priceUsd ?? null;
+  if (!p || now === null) return <span className="text-ink-500">unavailable</span>;
+  const change = changeSinceDecision(e.priceUsdAtDecision, now);
+  return (
+    <>
+      <span className="font-mono text-ink-100">{fmtPrice(now)}</span>
+      <span className="block text-[12.5px] text-ink-500">
+        {change === null ? "change unavailable" : <span className="font-mono text-ink-300">{plainPct(change)}</span>}
+        {" · "}
+        <span className={p.source === "stale" ? "text-caution" : undefined}>{SOURCE_LABEL[p.source]}</span>
+        <span className="sr-only">, fetched {fmtUtc(Date.parse(p.fetchedAt))}</span>
+      </span>
+    </>
+  );
+}
+
+const priceAt = (e: DecisionEntry) => (e.priceUsdAtDecision === null ? "unavailable" : fmtPrice(e.priceUsdAtDecision));
+
+function Row({ e, prices, onDelete }: { e: DecisionEntry; prices: PriceState; onDelete: () => void }) {
+  const [date, time] = splitLogged(e.loggedAt);
   return (
     <tr className="align-top">
-      <td className="px-2.5 py-3 font-mono text-[13px] whitespace-nowrap text-ink-300">{fmtDateString(e.loggedAt).replace(" UTC", "")}</td>
-      <td className="px-2.5 py-3">
-        <Link href={`/analyze/${e.tokenAddress}`} className="text-ink-100 underline-offset-4 hover:text-accent hover:underline">{label}</Link>
+      <td className="px-2 py-3 font-mono text-[12.5px] text-ink-300">{date}<span className="block text-ink-500">{time}</span></td>
+      <td className="px-2 py-3 break-words">
+        <Link href={`/analyze/${e.tokenAddress}`} className="text-ink-100 underline-offset-4 hover:text-accent hover:underline">{tokenLabel(e)}</Link>
         <span className="block font-mono text-[12.5px] text-ink-500">{shortAddress(e.tokenAddress)}</span>
       </td>
-      <td className="px-2.5 py-3 whitespace-nowrap">
-        <span className="flex items-center gap-2 text-ink-100"><SignalShape signal={e.signal} size={13} />{SIGNAL_LABEL[e.signal]}</span>
-        <span className="block text-[12.5px] text-ink-500" title={e.reasonsSummary}>model v{e.signalModelVersion}</span>
-      </td>
-      <td className="px-2.5 py-3 whitespace-nowrap text-ink-300">
-        {RISK_LABEL[e.riskLevel]}
-        <span className="block text-[12.5px] text-ink-500">model v{e.riskModelVersion}</span>
-      </td>
-      <td className="px-2.5 py-3 font-mono whitespace-nowrap text-ink-300">{e.priceUsdAtDecision === null ? "unavailable" : fmtPrice(e.priceUsdAtDecision)}</td>
-      <td className="px-2.5 py-3 whitespace-nowrap">
-        {prices.kind === "loading" ? <span className="text-ink-500">loading…</span>
-          : prices.kind !== "ready" ? <span className="text-ink-500">—</span>
-          : now === null ? <span className="text-ink-500">unavailable</span>
-          : (
-            <>
-              <span className="font-mono text-ink-100">{fmtPrice(now)}</span>
-              <span className="block text-[12.5px] text-ink-500">
-                {change === null ? "change unavailable" : <span className="font-mono text-ink-300">{plainPct(change)}</span>}
-                {" · "}
-                <span className={p!.source === "stale" ? "text-caution" : undefined}>{SOURCE_LABEL[p!.source]}</span>
-                <span className="sr-only">, fetched {fmtUtc(Date.parse(p!.fetchedAt))}</span>
-              </span>
-            </>
-          )}
-      </td>
-      <td className="max-w-[16rem] px-2.5 py-3 break-words text-ink-300">{e.note ?? <span className="text-ink-500">—</span>}</td>
-      <td className="px-2.5 py-3 text-right">
-        <button type="button" onClick={onDelete} aria-label={`Delete the decision on ${label} logged ${e.loggedAt}`} className="text-[13px] text-ink-500 underline-offset-4 hover:text-ink-100 hover:underline">Delete</button>
+      <td className="px-2 py-3"><SignalLabel e={e} /></td>
+      <td className="px-2 py-3"><RiskLabel e={e} /></td>
+      <td className="px-2 py-3 font-mono break-words text-ink-300">{priceAt(e)}</td>
+      <td className="px-2 py-3 break-words"><PriceNow e={e} prices={prices} /></td>
+      <td className="px-2 py-3 break-words whitespace-pre-line text-ink-300">{e.note ?? <span className="text-ink-500">—</span>}</td>
+      <td className="px-2 py-3 text-right">
+        <button type="button" onClick={onDelete} aria-label={deleteLabel(e)} className="text-[13px] text-ink-500 underline-offset-4 hover:text-ink-100 hover:underline">Delete</button>
       </td>
     </tr>
+  );
+}
+
+function Card({ e, prices, onDelete }: { e: DecisionEntry; prices: PriceState; onDelete: () => void }) {
+  const [date, time] = splitLogged(e.loggedAt);
+  const label = "label-caps text-ink-500 tracking-[0.12em]";
+  return (
+    <li className="border border-graphite-800 p-4 text-[14px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <Link href={`/analyze/${e.tokenAddress}`} className="tap -my-2 text-[15px] text-ink-100 underline-offset-4 hover:text-accent hover:underline">{tokenLabel(e)}</Link>
+          <span className="ml-2 font-mono text-[12.5px] text-ink-500">{shortAddress(e.tokenAddress)}</span>
+        </div>
+        <span className="font-mono text-[12.5px] text-ink-500">{date} {time} UTC</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+        <div><dt className={label}>Signal</dt><dd className="mt-1"><SignalLabel e={e} /></dd></div>
+        <div><dt className={label}>Risk</dt><dd className="mt-1"><RiskLabel e={e} /></dd></div>
+        <div><dt className={label}>At decision</dt><dd className="mt-1 font-mono break-words text-ink-300">{priceAt(e)}</dd></div>
+        <div><dt className={label}>Now</dt><dd className="mt-1 break-words"><PriceNow e={e} prices={prices} /></dd></div>
+        {e.note && <div className="col-span-2"><dt className={label}>Note</dt><dd className="mt-1 break-words whitespace-pre-line text-ink-300">{e.note}</dd></div>}
+      </dl>
+      <div className="mt-3 flex justify-end">
+        <button type="button" onClick={onDelete} aria-label={deleteLabel(e)} className="tap border border-graphite-700 px-3 py-1.5 text-[13px] text-ink-300 hover:text-ink-100">Delete</button>
+      </div>
+    </li>
   );
 }

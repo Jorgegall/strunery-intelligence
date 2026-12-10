@@ -42,7 +42,7 @@ export default function OverviewPage() {
               {m.title === "Decide" && (
                 <p className="mt-4 text-sm text-ink-300"><DecisionLogCount /></p>
               )}
-              <Link href={m.href} className="group mt-5 inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline">
+              <Link href={m.href} className="group tap mt-5 inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline">
                 {m.cta}
                 <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
               </Link>

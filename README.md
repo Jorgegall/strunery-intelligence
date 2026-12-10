@@ -18,9 +18,16 @@ On-chain Market Intelligence. A Strunery Inc. product.
 
 ## Status
 
-Early foundation. The app shell is in place with four sections: Overview, Discover, Analyze and Decision Log.
+Working today, with live CoinGecko data (server-side only):
 
-CoinGecko is **not connected yet**. The app shows no market data until a real data connection is in place.
+- **Discover**: trending, new and top Solana pools, with filters and sorting.
+- **Analyze**: one token in depth: price chart, security fields, holders and main pool.
+- **Risk engine**: explainable risk indicators with their thresholds and sources.
+- **Signal**: BUY WATCHLIST, WATCH or AVOID with the rule that decided it. A research aid, not investment advice.
+- **Decision Log**: decisions stored in the browser only, with price refresh and JSON export.
+- **Attribution**: "Data provided by CoinGecko" on every data screen.
+
+Planned: deployment.
 
 ## Attribution
 

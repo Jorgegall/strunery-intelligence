@@ -47,7 +47,7 @@ export function TokenHeader({ address, result, retryHref }: { address: string; r
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="text-2xl leading-tight font-medium text-ink-100 md:text-3xl">
+          <h1 className="text-2xl leading-tight font-medium break-words text-ink-100 md:text-3xl">
             {t?.name ?? "Token"} {t?.symbol && <span className="text-ink-500">{t.symbol}</span>}
           </h1>
           <div className="mt-1"><Address value={address} /></div>
@@ -103,7 +103,7 @@ export function PriceChart({
             href={tfHref(k)}
             aria-current={k === tf ? "true" : undefined}
             scroll={false}
-            className={`rounded-full border px-3 py-0.5 text-[14px] transition-colors ${k === tf ? "border-accent text-accent" : "border-graphite-700 text-ink-500 hover:text-ink-300"}`}
+            className={`tap rounded-full border px-3 py-0.5 text-[14px] transition-colors ${k === tf ? "border-accent text-accent" : "border-graphite-700 text-ink-500 hover:text-ink-300"}`}
           >
             {TIMEFRAMES[k].label}
           </Link>

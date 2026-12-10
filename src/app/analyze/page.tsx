@@ -45,7 +45,7 @@ export default async function AnalyzePage({
           />
           <button
             type="submit"
-            className="rounded border border-accent px-5 py-2 text-[15px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
+            className="tap rounded border border-accent px-5 py-2 text-[15px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
           >
             Analyze
           </button>

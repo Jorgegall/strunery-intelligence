@@ -21,7 +21,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
       type="button"
       onClick={copy}
       aria-label={`Copy address ${value}`}
-      className="rounded border border-graphite-700 px-1.5 text-[11.5px] uppercase tracking-[0.12em] text-ink-500 transition-colors hover:border-accent hover:text-accent"
+      className="tap rounded border border-graphite-700 px-1.5 text-[11.5px] uppercase tracking-[0.12em] text-ink-500 transition-colors hover:border-accent hover:text-accent"
     >
       <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Failed" : label}</span>
     </button>

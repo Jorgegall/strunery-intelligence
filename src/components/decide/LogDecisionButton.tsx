@@ -32,7 +32,7 @@ export function LogDecisionButton({ decision }: { decision: Omit<NewDecision, "n
         <button
           type="button"
           onClick={() => setState({ kind: "editing" })}
-          className="border border-accent px-4 py-2 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
+          className="tap border border-accent px-4 py-2 text-[14px] text-accent transition-colors hover:bg-accent hover:text-graphite-950"
         >
           Log this decision
         </button>
@@ -61,10 +61,10 @@ export function LogDecisionButton({ decision }: { decision: Omit<NewDecision, "n
       <p className="mt-1 text-[13px] text-ink-500">{note.length}/{NOTE_MAX} characters · stored in this browser only</p>
       {state.kind === "error" && <p role="alert" className="mt-2 text-[14px] text-caution">{state.message}</p>}
       <div className="mt-3 flex gap-3">
-        <button type="button" onClick={save} className="border border-accent bg-accent px-4 py-2 text-[14px] text-graphite-950 hover:bg-accent-light">
+        <button type="button" onClick={save} className="tap border border-accent bg-accent px-4 py-2 text-[14px] text-graphite-950 hover:bg-accent-light">
           Save decision
         </button>
-        <button type="button" onClick={() => setState({ kind: "idle" })} className="border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">
+        <button type="button" onClick={() => setState({ kind: "idle" })} className="tap border border-graphite-700 px-4 py-2 text-[14px] text-ink-300 hover:text-ink-100">
           Cancel
         </button>
       </div>

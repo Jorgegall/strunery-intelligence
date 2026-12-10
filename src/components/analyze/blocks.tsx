@@ -31,7 +31,7 @@ export function BlockError({ error, retryHref }: { error: AnalyzeError; retryHre
       <p className="text-[15px] text-ink-100">{ERROR_TITLES[error.kind]}</p>
       <p className="mt-1 text-[14px] leading-relaxed text-ink-300">{error.message}</p>
       {retryHref && error.kind !== "config" && error.kind !== "bad_address" && error.kind !== "not_found" && (
-        <Link href={retryHref} className="mt-3 inline-block rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 hover:border-accent hover:text-accent">
+        <Link href={retryHref} className="tap mt-3 inline-block rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 hover:border-accent hover:text-accent">
           Try again
         </Link>
       )}

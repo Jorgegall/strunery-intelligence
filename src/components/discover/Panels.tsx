@@ -22,7 +22,7 @@ export function ErrorPanel({ error, retryHref }: { error: DiscoverError; retryHr
         </p>
       )}
       {error.kind !== "config" && (
-        <Link href={retryHref} className="mt-4 inline-block rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 hover:border-accent hover:text-accent">
+        <Link href={retryHref} className="tap mt-4 inline-block rounded border border-graphite-700 px-3 py-1 text-[14px] text-ink-300 hover:border-accent hover:text-accent">
           Try again
         </Link>
       )}
