@@ -8,6 +8,8 @@
 
 <p align="center">Strunery Intelligence is a product of Strunery Inc.</p>
 
+<p align="center">Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a></p>
+
 # Strunery Intelligence
 
 **Discover. Analyze. Decide.**
@@ -19,6 +21,10 @@ On-chain Market Intelligence. A Strunery Inc. product.
 Early foundation. The app shell is in place with four sections: Overview, Discover, Analyze and Decision Log.
 
 CoinGecko is **not connected yet**. The app shows no market data until a real data connection is in place.
+
+## Attribution
+
+Market data shown in the app is provided by CoinGecko: [Data provided by CoinGecko](https://www.coingecko.com/en/api). The attribution appears on every page (footer), next to the live/cached/stale status on every data section, on the Risk and Signal cards ("Derived from data provided by CoinGecko"), on the Decision Log and on the Overview. Strunery Intelligence is not affiliated with or endorsed by CoinGecko.
 
 ## Tech stack
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Attribution } from "@/components/Attribution";
 import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
@@ -41,6 +42,9 @@ export default function RootLayout({
           <div className="mx-auto max-w-5xl px-6 py-14 md:px-16 md:py-24">
             {children}
           </div>
+          <footer className="mx-auto max-w-5xl border-t border-graphite-800 px-6 py-6 md:px-16">
+            <Attribution />
+          </footer>
         </main>
       </body>
     </html>

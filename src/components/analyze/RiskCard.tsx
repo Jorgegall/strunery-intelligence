@@ -1,3 +1,4 @@
+import { Attribution } from "@/components/Attribution";
 import {
   RISK_MODEL_VERSION, sortBySeverity, thresholdRows, type Finding, type RiskAssessment, type RiskLevel, type Severity,
 } from "@/lib/risk";
@@ -94,6 +95,7 @@ export function RiskCard({ assessment: a }: { assessment: RiskAssessment }) {
       <p className="mt-4 text-[14px] leading-relaxed text-ink-300">
         Risk indicators derived from CoinGecko data. Not investment advice. Missing data is never treated as safe.
       </p>
+      <Attribution derived className="mt-1" />
 
       <div className="mt-6">
         <p className="label-caps text-ink-500">Flagged ({flagged.length})</p>

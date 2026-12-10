@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Attribution } from "@/components/Attribution";
 import { ConnectionStatus, ConnectionStatusSkeleton } from "@/components/ConnectionStatus";
 import { DecisionLogCount } from "@/components/overview/DecisionLogCount";
 import { checkConnection } from "@/lib/connection";
@@ -56,6 +57,7 @@ export default function OverviewPage() {
           <Suspense fallback={<ConnectionStatusSkeleton />}>
             <LiveConnection />
           </Suspense>
+          <Attribution className="mt-4" />
         </div>
       </section>
     </div>

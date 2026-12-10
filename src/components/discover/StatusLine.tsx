@@ -1,7 +1,8 @@
+import { Attribution } from "@/components/Attribution";
 import type { CgMeta } from "@/lib/coingecko/client";
 import { fmtDuration, fmtUtc } from "@/lib/format";
 
-/** Always states whether the data on screen is live, cached or stale. */
+/** Always states whether the data on screen is live, cached or stale, with the CoinGecko attribution. */
 export function StatusLine({ meta, skipped = 0 }: { meta: CgMeta; skipped?: number }) {
   const { source, ageMs, fetchedAt } = meta;
   const label =
@@ -19,6 +20,7 @@ export function StatusLine({ meta, skipped = 0 }: { meta: CgMeta; skipped?: numb
         <span className={source === "stale" ? "text-caution" : "text-ink-300"}>{label}</span>
       </span>
       <span className="font-mono text-[13.5px] text-ink-500">Fetched {fmtUtc(fetchedAt)}</span>
+      <Attribution compact />
       {skipped > 0 && (
         <span className="text-ink-500">
           {skipped} {skipped === 1 ? "row" : "rows"} skipped because of unexpected data

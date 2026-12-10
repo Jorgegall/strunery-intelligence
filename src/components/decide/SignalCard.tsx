@@ -2,6 +2,7 @@ import {
   SIGNAL_LABEL, SIGNAL_MEANING, SIGNAL_MODEL_VERSION, signalThresholdRows, summarizeSignal,
   type ReasonEffect, type SignalAssessment,
 } from "@/lib/decide";
+import { Attribution } from "@/components/Attribution";
 import { LogDecisionButton } from "./LogDecisionButton";
 import { SIGNAL_STYLE, SignalShape } from "./SignalShape";
 
@@ -58,6 +59,7 @@ export function SignalCard({ assessment: a, token, dataErrors = [] }: { assessme
       )}
 
       <p className="mt-4 text-[14px] leading-relaxed text-ink-300">{SIGNAL_DISCLAIMER}</p>
+      <Attribution derived className="mt-1" />
 
       <div className="mt-6">
         <p className="label-caps text-ink-500">Reasons</p>

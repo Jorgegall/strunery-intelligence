@@ -13,7 +13,8 @@
     "test:discover": "tsx --test tests/discover.test.ts",
     "test:analyze": "tsx --test tests/analyze.test.ts",
     "test:risk": "tsx --test tests/risk.test.ts",
-    "test:decide": "tsx --test tests/decide.test.ts tests/decision-log.test.ts"
+    "test:decide": "tsx --test tests/decide.test.ts tests/decision-log.test.ts",
+    "test:attribution": "tsx --test tests/attribution.test.ts"
   },
   "engines": {
     "node": ">=20.9.0"
