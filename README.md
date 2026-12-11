@@ -57,3 +57,7 @@ Add your CoinGecko API key to `.env.local`. That file is excluded from Git, so n
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the production build |
 | `npm run typecheck` | Check TypeScript types |
+
+## License
+
+MIT © 2026 Strunery Inc. See [LICENSE](LICENSE).
