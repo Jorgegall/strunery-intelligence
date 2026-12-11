@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "cg:probe": "tsx scripts/probe-coingecko.ts",
     "security:check": "node scripts/security-check.mjs",
+    "security:history": "node scripts/security-history.mjs",
     "test:cg": "tsx --test tests/client.test.ts",
     "test:discover": "tsx --test tests/discover.test.ts",
     "test:analyze": "tsx --test tests/analyze.test.ts",
