@@ -95,7 +95,7 @@ Key facts:
 - **Rate limiting.** Token bucket (burst 5; default 200 requests/min on Pro, 30 on Demo, override with `COINGECKO_RPM`), a global cooldown after a 429 that honours `Retry-After`, and up to 3 retries with exponential backoff for 429, 5xx, network errors and timeouts (15s timeout).
 - **Stale fallback.** If a request fails, a cached copy up to 10 minutes old is served and labelled **Stale** (not for auth, plan, config or bad-request errors).
 - **Safe error mapping.** Errors become fixed, typed messages (config, auth/plan, rate limit, network, upstream). Upstream bodies, headers and the key are never shown; the key is also redacted from any log line.
-- **Attribution policy.** "Data provided by CoinGecko", linking to `https://www.coingecko.com/en/api`, appears in the footer of every page, next to the live/cached/stale status of every data section, on the Decision Log and on the Overview. Values computed by the app (Risk and Signal cards) say "Derived from data provided by CoinGecko".
+- **Attribution policy.** "Data provided by CoinGecko", linking to `https://www.coingecko.com/en/api`, appears in the footer of every page, next to the live/cached/stale status of every data section, next to the refreshed prices on the Decision Log and next to the connection status on the Overview. Values computed by the app (Risk and Signal cards) say "Derived from data provided by CoinGecko".
 
 ## How Solana is used
 
@@ -245,7 +245,7 @@ Built from scratch during the hackathon; first commit on 2026-12-05.
 
 ## Attribution
 
-Market data shown in the app is provided by CoinGecko: [Data provided by CoinGecko](https://www.coingecko.com/en/api). The attribution appears on every page (footer), next to the live/cached/stale status on every data section, on the Risk and Signal cards ("Derived from data provided by CoinGecko"), on the Decision Log and on the Overview. Strunery Intelligence is not affiliated with or endorsed by CoinGecko.
+Market data shown in the app is provided by CoinGecko: [Data provided by CoinGecko](https://www.coingecko.com/en/api). The attribution appears on every page (footer), next to the live/cached/stale status on every data section, on the Risk and Signal cards ("Derived from data provided by CoinGecko"), next to the refreshed prices on the Decision Log and next to the connection status on the Overview. Strunery Intelligence is not affiliated with or endorsed by CoinGecko.
 
 ## Tech stack
 
@@ -254,3 +254,5 @@ Next.js (App Router), React, TypeScript, Tailwind CSS and Zod.
 ## License
 
 MIT © 2026 Strunery Inc. See [LICENSE](LICENSE).
+
+© 2026 Strunery Inc.

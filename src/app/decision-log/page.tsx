@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Attribution } from "@/components/Attribution";
 import { PageHeader } from "@/components/PageHeader";
 import { DecisionLogView } from "@/components/decide/DecisionLogView";
 
@@ -13,10 +12,7 @@ export default function DecisionLogPage() {
         title="Decision Log"
         description="Each entry records the signal, the risk level, the price and your note at the moment you decided, so the call can be reviewed honestly later."
       />
-      <div>
-        <DecisionLogView />
-        <Attribution className="mt-4" />
-      </div>
+      <DecisionLogView />
     </div>
   );
 }

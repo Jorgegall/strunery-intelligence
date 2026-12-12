@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Attribution } from "@/components/Attribution";
 import { SIGNAL_LABEL } from "@/lib/decide";
 import {
   DECISION_LOG_EVENT, DECISION_LOG_KEY, changeSinceDecision, loadDecisionLog, saveDecisionLog, serializeDecisionLog,
@@ -147,6 +148,7 @@ export function DecisionLogView() {
           <div role="status" className="text-[14px]">
             {prices.kind === "error" && <p className="text-caution">{prices.message}</p>}
             {prices.kind === "ready" && prices.truncated && <p className="text-ink-500">Prices were refreshed for the first {MAX_PRICE_ADDRESSES} tokens only.</p>}
+            {prices.kind === "ready" && <Attribution compact />}
             {prices.kind === "idle" && <p className="text-ink-500">Current prices are not loaded. Use “Refresh prices” to compare with the price at decision.</p>}
           </div>
 
