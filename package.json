@@ -18,7 +18,8 @@
     "test:decide": "tsx --test tests/decide.test.ts tests/decision-log.test.ts",
     "test:attribution": "tsx --test tests/attribution.test.ts",
     "test:prices": "tsx --test tests/prices-route.test.ts",
-    "test": "npm run test:cg && npm run test:discover && npm run test:analyze && npm run test:risk && npm run test:decide && npm run test:attribution && npm run test:prices"
+    "test:issuer-note": "tsx --test tests/issuer-note.test.ts",
+    "test": "npm run test:cg && npm run test:discover && npm run test:analyze && npm run test:risk && npm run test:decide && npm run test:attribution && npm run test:prices && npm run test:issuer-note"
   },
   "engines": {
     "node": ">=20.9.0"

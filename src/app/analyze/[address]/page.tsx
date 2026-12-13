@@ -109,7 +109,7 @@ export default async function AnalyzeTokenPage({ params, searchParams }: Props) 
   return (
     <div className="flex flex-col gap-14">
       <TokenHeader address={address} result={overview} retryHref={selfHref} />
-      <RiskCard assessment={risk} />
+      <RiskCard assessment={risk} priceUsd={overview.ok ? overview.data.priceUsd : null} />
       <SignalCard
         assessment={signal}
         token={{ address, symbol: token?.symbol ?? null, name: token?.name ?? null, priceUsd: token?.priceUsd ?? null }}

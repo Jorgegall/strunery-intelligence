@@ -1,4 +1,5 @@
 import { Attribution } from "@/components/Attribution";
+import { PEG_PRICE_MAX_USD, PEG_PRICE_MIN_USD, issuerControlNote } from "@/lib/issuerNote";
 import {
   RISK_MODEL_VERSION, sortBySeverity, thresholdRows, type Finding, type RiskAssessment, type RiskLevel, type Severity,
 } from "@/lib/risk";
@@ -62,8 +63,10 @@ function Disclosure({ summary, children }: { summary: string; children: React.Re
 }
 
 /** Server-rendered summary of the explainable risk indicators. */
-export function RiskCard({ assessment: a }: { assessment: RiskAssessment }) {
+export function RiskCard({ assessment: a, priceUsd = null }: { assessment: RiskAssessment; priceUsd?: number | null }) {
   const flagged = sortBySeverity(a.findings.filter((f) => f.status === "flag"));
+  // Context only: does not change the level, the flags or the coverage.
+  const issuerNote = issuerControlNote(a.findings, priceUsd);
   const passed = a.findings.filter((f) => f.status === "pass");
   const insufficient = a.level === "INSUFFICIENT_DATA";
   const levelStyle = insufficient ? null : STYLE[a.level as Severity];
@@ -104,6 +107,11 @@ export function RiskCard({ assessment: a }: { assessment: RiskAssessment }) {
         ) : (
           <p className="mt-2 text-[14px] text-ink-500">No check was flagged{a.notEvaluated.length ? `, but ${a.notEvaluated.length} could not be evaluated` : ""}.</p>
         )}
+        {issuerNote && (
+          <p className="mt-2 max-w-3xl border-l-2 border-graphite-700 pl-4 text-[14px] leading-relaxed break-words text-ink-500">
+            {issuerNote}
+          </p>
+        )}
       </div>
 
       <ul className="mt-4 text-[14px] text-ink-500">
@@ -141,6 +149,9 @@ export function RiskCard({ assessment: a }: { assessment: RiskAssessment }) {
         <Disclosure summary="How this is calculated">
           <p className="mb-3 text-[14px] text-ink-500">
             Each check compares one CoinGecko field with a fixed threshold. This table is generated from the same constants the engine uses. Model version {RISK_MODEL_VERSION}.
+          </p>
+          <p className="mb-3 text-[14px] text-ink-500">
+            Issuer-controls note: shown under the flagged list when Mint authority and/or Freeze authority is flagged and the token price is between {PEG_PRICE_MIN_USD} and {PEG_PRICE_MAX_USD} USD (inclusive). It is context only and does not change the level, the flags or the coverage.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-[14px]">

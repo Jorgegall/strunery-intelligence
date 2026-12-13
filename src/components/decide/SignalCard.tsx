@@ -3,6 +3,7 @@ import {
   type ReasonEffect, type SignalAssessment,
 } from "@/lib/decide";
 import { Attribution } from "@/components/Attribution";
+import { dollarPegSignalNote } from "@/lib/issuerNote";
 import { LogDecisionButton } from "./LogDecisionButton";
 import { SIGNAL_STYLE, SignalShape } from "./SignalShape";
 
@@ -31,6 +32,8 @@ export function SignalCard({ assessment: a, token, dataErrors = [] }: { assessme
   const style = SIGNAL_STYLE[a.signal];
   const rules = a.reasons.filter((r) => r.effect !== "info");
   const context = a.reasons.filter((r) => r.effect === "info");
+  // Context only: does not change the signal, the rules or the reasons.
+  const pegNote = dollarPegSignalNote(token.priceUsd);
 
   return (
     <section aria-labelledby="signal-title" className="border-t border-graphite-800 pt-10">
@@ -50,6 +53,9 @@ export function SignalCard({ assessment: a, token, dataErrors = [] }: { assessme
       <div className="mt-5 max-w-3xl">
         <p className="text-[15px] text-ink-100">Decided by {a.rule.label}</p>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-300">{a.rule.explanation}</p>
+        {pegNote && (
+          <p className="mt-3 border-l-2 border-graphite-700 pl-4 text-[14px] leading-relaxed break-words text-ink-500">{pegNote}</p>
+        )}
       </div>
 
       {dataErrors.length > 0 && (
