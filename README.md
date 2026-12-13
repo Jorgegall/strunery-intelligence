@@ -213,13 +213,13 @@ Generated from `thresholdRows()` in `src/lib/risk.ts` and `signalThresholdRows()
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all 105 tests (Node test runner via `tsx`) across 8 test files: CoinGecko client, Discover, Analyze, risk, signal, Decision Log, attribution and the prices route. No network and no key needed. |
+| `npm test` | Runs all 117 tests (Node test runner via `tsx`) across 9 test files: CoinGecko client, Discover, Analyze, risk, signal, Decision Log, attribution, the prices route and the issuer note. No network and no key needed. |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run security:check` | Checks `.env.local` is git-ignored, no env file is tracked, the key is not in tracked files or recent history, no `NEXT_PUBLIC_` variable exposes it, and the key is not in built client assets (when a build exists). Needs the key in `.env.local` to compare against; never prints it. |
 | `npm run security:history` | Scans every commit on every ref for secret patterns. Prints only pattern names, commits and paths. |
 | `npm run cg:probe` | Calls CoinGecko live and rewrites `docs/coingecko-verification.json` and `docs/coingecko-verified-endpoints.md` (status, latency, field names and types, no values). Needs `COINGECKO_API_KEY` in `.env.local`; several endpoints need a paid plan. Optional `PROBE_WALLET=<address>`. |
 
-Single suites: `test:cg`, `test:discover`, `test:analyze`, `test:risk`, `test:decide`, `test:attribution`, `test:prices`.
+Single suites: `test:cg`, `test:discover`, `test:analyze`, `test:risk`, `test:decide`, `test:attribution`, `test:prices`, `test:issuer-note`.
 
 ## Project structure
 
