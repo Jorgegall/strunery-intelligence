@@ -16,6 +16,8 @@
 
 A read-only research workspace that turns CoinGecko on-chain data into explainable risk indicators and rule-based signals for Solana long-tail tokens.
 
+**Live demo.** Live app: https://strunery-intelligence.vercel.app
+
 Data provided by [CoinGecko](https://www.coingecko.com/en/api). Strunery Intelligence is not affiliated with or endorsed by CoinGecko.
 
 ## What it is
@@ -65,6 +67,24 @@ Strunery Intelligence is on-chain market intelligence for Solana long-tail token
 
 **Overview** (`/`)
 - Module cards, the number of logged decisions, and a live CoinGecko connection check (plan detected, live or cached) with safe error messages.
+
+## Screenshots
+
+![Discover page, Trending view with the 1h window, listing Solana pools](docs/screenshots/01-discover.png)
+
+*Discover, Trending view: Solana pools with price, 1h and 24h change, liquidity, 24h volume, FDV, age and buys/sells. Captured 2026-12-13 from live data provided by CoinGecko.*
+
+![Risk indicators on the Analyze page for Zcash, overall level High, two flagged checks](docs/screenshots/02-risk-high.png)
+
+*Analyze, risk indicators for Zcash: overall level High (12 of 13 checks had data), two flagged checks (mint authority, GT score), each with observed value, threshold and source field. Captured 2026-12-13 from live data provided by CoinGecko.*
+
+![Signal section on the Analyze page for TwoStrangers, result WATCH, with its reasons](docs/screenshots/03-signal.png)
+
+*Analyze, signal for TwoStrangers: WATCH, decided by rule 4, with each reason marked met or not met and its value, threshold and source. Captured 2026-12-13 from live data provided by CoinGecko.*
+
+![Decision Log with two saved decisions and refreshed live prices](docs/screenshots/04-decision-log.png)
+
+*Decision Log: two saved decisions (WATCH and AVOID) with price at decision, live price after "Refresh prices", change since decision and note. Captured 2026-12-13 from live data provided by CoinGecko.*
 
 ## How the CoinGecko API is used
 
